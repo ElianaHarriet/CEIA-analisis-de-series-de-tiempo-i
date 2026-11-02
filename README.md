@@ -10,16 +10,14 @@ Este repositorio incluye materiales, notebooks y trabajos prácticos del curso d
 
 ## Submódulo
 
-Pendiente: el material del curso todavía no está publicado en la organización `FIUBA-Posgrado-Inteligencia-Artificial`.
-
-Cuando esté disponible, se agregará como submódulo:
+El repositorio incluye un submódulo con el contenido del curso:
 
 ```
-analisis_de_series_de_tiempo_1/
-└─ https://github.com/FIUBA-Posgrado-Inteligencia-Artificial/analisis_de_series_de_tiempo_1
+CEIA-AST/  (rama: master)
+└─ https://github.com/FIUBA-Posgrado-Inteligencia-Artificial/CEIA-AST
 ```
 
-Para inicializarlo después de clonar el repositorio:
+Para inicializar y descargar el submódulo después de clonar el repositorio:
 
 ```bash
 git submodule update --init --recursive

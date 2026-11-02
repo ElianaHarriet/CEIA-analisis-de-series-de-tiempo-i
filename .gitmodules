@@ -1,0 +1,4 @@
+[submodule "CEIA-AST"]
+	path = CEIA-AST
+	url = https://github.com/FIUBA-Posgrado-Inteligencia-Artificial/CEIA-AST.git
+	branch = master
