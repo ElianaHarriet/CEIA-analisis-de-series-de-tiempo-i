@@ -1,0 +1,110 @@
+%% main.tex — Primer Trabajo Práctico: Análisis de Series de Tiempo I (CEIA - FIUBA)
+%% Compilar con: latexmk -pdf main.tex
+\documentclass[11pt,a4paper]{article}
+
+% --- Idioma y codificación ---
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+% --- Márgenes y tipografía ---
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+
+% --- Matemática ---
+\usepackage{amsmath,amssymb}
+
+% --- Utilidades ---
+\usepackage{xcolor}
+\usepackage[colorlinks,linkcolor=blue,urlcolor=blue]{hyperref}
+
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% ---------------------------------------------------------------------------
+% Encabezado
+% ---------------------------------------------------------------------------
+\begin{center}
+  Universidad de Buenos Aires\\
+  Laboratorio de Sistemas Embebidos\\
+  Especialización en Inteligencia Artificial\\[1em]
+  {\Large\bfseries Primer Trabajo Práctico}\\[0.4em]
+  {\large Análisis de Series de Tiempo I}
+\end{center}
+
+\vspace{0.5em}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+  Nombre:  & Eliana Harriet \\
+  Código:  & a2217 \\
+  Docente: & Camilo Argoty \\
+\end{tabular}
+\end{center}
+\vspace{1em}
+
+\hrule
+\vspace{1.5em}
+
+% ---------------------------------------------------------------------------
+% Ejercicio 1
+% ---------------------------------------------------------------------------
+\section*{Ejercicio 1 (4 puntos)}
+
+Sea
+\[
+  Y_t = R \cos\bigl(2\pi (f t + \Phi)\bigr)
+\]
+una serie de tiempo, donde $R$ y $\Phi$ son variables aleatorias independientes
+y $f$ es una frecuencia fija. La fase $\Phi$ se distribuye uniforme sobre el
+intervalo $(0,1)$, mientras que la amplitud $R$ tiene una distribución de
+Rayleigh con densidad
+\[
+  f(r) = r\, e^{-r^2/2}, \qquad r > 0.
+\]
+Muestre que, para todo $t$, $Y_t$ tiene una distribución normal.
+
+\medskip
+\textbf{Pista.} Defina $X = R \operatorname{sen}\bigl(2\pi (f t + \Phi)\bigr)$
+e $Y = R \cos\bigl(2\pi (f t + \Phi)\bigr)$ y utilice la relación
+$X^2 + Y^2 = R^2$ para calcular la densidad conjunta de $(X, Y)$ a partir de la
+densidad conjunta de $(R, \Phi)$.
+
+\subsection*{Desarrollo}
+\textit{[Pendiente.]}
+
+% ---------------------------------------------------------------------------
+% Ejercicio 2
+% ---------------------------------------------------------------------------
+\section*{Ejercicio 2 (3 puntos)}
+
+Sea
+\[
+  Y_t = \mu + \varepsilon_t + \varepsilon_{t-1}
+\]
+donde $\varepsilon_t$ es un ruido blanco de media $0$. Sea
+\[
+  \bar{Y}_t = \frac{1}{n} \sum_{i=1}^{n} Y_i .
+\]
+Encuentre $\operatorname{Var}\bigl(\bar{Y}\bigr)$.
+
+\subsection*{Desarrollo}
+\textit{[Pendiente.]}
+
+% ---------------------------------------------------------------------------
+% Ejercicio 3
+% ---------------------------------------------------------------------------
+\section*{Ejercicio 3 (3 puntos)}
+
+Sea
+\[
+  Y_t = -1 + (10)\,\varepsilon_t + (0)\,\varepsilon_{t-1} + (-1)\,\varepsilon_{t-2}.
+\]
+Encuentre la función de autocorrelación de $Y_t$.
+
+\subsection*{Desarrollo}
+\textit{[Pendiente.]}
+
+\end{document}
