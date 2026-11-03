@@ -6,6 +6,9 @@
 # agente
 .tmp/
 
+# Carpetas ocultas (archivos ocultos como .gitignore NO se ignoran)
+.*/
+
 # Python
 __pycache__/
 *.py[cod]
