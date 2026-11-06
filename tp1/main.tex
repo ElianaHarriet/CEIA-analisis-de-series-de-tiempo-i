@@ -2,109 +2,557 @@
 %% Compilar con: latexmk -pdf main.tex
 \documentclass[11pt,a4paper]{article}
 
-% --- Idioma y codificación ---
+% ---------------------------------------------------------------------------
+% Idioma y codificación
+% ---------------------------------------------------------------------------
 \usepackage[spanish,es-noshorthands]{babel}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 
-% --- Márgenes y tipografía ---
-\usepackage[margin=2.5cm]{geometry}
+% ---------------------------------------------------------------------------
+% Márgenes y tipografía
+% ---------------------------------------------------------------------------
+\usepackage[margin=2.5cm,top=3cm,bottom=2.8cm]{geometry}
 \usepackage{microtype}
 
-% --- Matemática ---
-\usepackage{amsmath,amssymb}
+% ---------------------------------------------------------------------------
+% Matemática
+% ---------------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{dsfont}
 
-% --- Utilidades ---
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Corr}{Corr}
+\DeclareMathOperator{\sen}{sen}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ind}[1]{\mathds{1}\{#1\}}
+
+% ---------------------------------------------------------------------------
+% Colores institucionales
+% ---------------------------------------------------------------------------
 \usepackage{xcolor}
-\usepackage[colorlinks,linkcolor=blue,urlcolor=blue]{hyperref}
+\definecolor{ubaazul}{RGB}{0,47,95}
+\definecolor{ubagris}{RGB}{88,88,90}
 
-\setlength{\parskip}{0.4em}
-\setlength{\parindent}{0pt}
+% ---------------------------------------------------------------------------
+% Cajas, tablas y figuras
+% ---------------------------------------------------------------------------
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{
+  font=small,
+  labelfont={bf,color=ubaazul},
+  skip=6pt
+}
 
+\newtcolorbox{cajaEnunciado}{
+  colback=ubagris!5!white,
+  colframe=ubagris!65!white,
+  boxrule=0.5pt,
+  arc=1.5pt,
+  left=8pt, right=8pt, top=5pt, bottom=5pt,
+  before skip=6pt, after skip=10pt
+}
+
+\usepackage{tikz}
+
+% ---------------------------------------------------------------------------
+% Encabezado y pie
+% ---------------------------------------------------------------------------
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ubagris}Análisis de Series de Tiempo I}
+\fancyhead[R]{\small\color{ubagris}Eliana Harriet \,·\, a2217}
+\fancyfoot[C]{\small\color{ubagris}\thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{ubagris!50}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\headheight}{22pt}
+\addtolength{\topmargin}{-8pt}
+
+% ---------------------------------------------------------------------------
+% Hipervínculos (siempre último)
+% ---------------------------------------------------------------------------
+\usepackage[
+  colorlinks,
+  linkcolor=ubaazul,
+  urlcolor=ubaazul,
+  citecolor=ubaazul
+]{hyperref}
+\hypersetup{
+  pdftitle={Primer Trabajo Práctico: Análisis de Series de Tiempo I},
+  pdfauthor={Eliana Harriet},
+  pdfsubject={CEIA - FIUBA},
+  bookmarksnumbered=true
+}
+
+% ---------------------------------------------------------------------------
+% Atajos de escritura
+% ---------------------------------------------------------------------------
+% Encabezado de paso dentro de una solución
+\newcommand{\paso}[2]{%
+  \par\medskip\noindent
+  \textcolor{ubaazul}{\textbf{Paso #1.}}\ \textbf{#2}%
+  \par\nopagebreak\smallskip}
+% Marca de verificación
+\newcommand{\ok}{\textcolor{ubaazul}{\ensuremath{\checkmark}}}
+
+\setcounter{tocdepth}{2}
+
+% ===========================================================================
 \begin{document}
 
 % ---------------------------------------------------------------------------
-% Encabezado
+% Portada
 % ---------------------------------------------------------------------------
-\begin{center}
-  Universidad de Buenos Aires\\
-  Laboratorio de Sistemas Embebidos\\
-  Especialización en Inteligencia Artificial\\[1em]
-  {\Large\bfseries Primer Trabajo Práctico}\\[0.4em]
-  {\large Análisis de Series de Tiempo I}
-\end{center}
+\begin{titlepage}
+  \thispagestyle{empty}
+  \hypersetup{pageanchor=false}
+  \centering
 
-\vspace{0.5em}
-\begin{center}
-\begin{tabular}{@{}ll@{}}
-  Nombre:  & Eliana Harriet \\
-  Código:  & a2217 \\
-  Docente: & Camilo Argoty \\
-\end{tabular}
-\end{center}
-\vspace{1em}
+  \vspace*{1.2cm}
 
-\hrule
-\vspace{1.5em}
+  {\color{ubaazul}\Large\bfseries UNIVERSIDAD DE BUENOS AIRES}\\[0.25cm]
+  {\color{ubaazul}\large\bfseries Facultad de Ingeniería}\\[0.12cm]
+  {\color{ubagris}\normalsize Laboratorio de Sistemas Embebidos}\\[0.12cm]
+  {\color{ubagris}\normalsize Especialización en Inteligencia Artificial}\\[0.6cm]
+
+  {\color{ubaazul}\rule{\textwidth}{1.4pt}}\\[1.6cm]
+
+  {\color{ubaazul}\LARGE\bfseries Análisis de Series de Tiempo I}\\[1.4cm]
+
+  {\Large\bfseries Primer Trabajo Práctico}\\[0.5cm]
+
+  {\color{ubaazul}\rule{0.55\textwidth}{0.7pt}}
+
+  \vfill
+
+  \begin{tabular}{@{}p{4.2cm}p{7cm}@{}}
+    \textbf{Docente:}    & Camilo Argoty \\[0.45cm]
+    \textbf{Estudiante:} & Eliana Harriet \\[0.45cm]
+    \textbf{Código SIU:} & a2217 \\[0.45cm]
+    \textbf{Fecha:}      & \today \\[0.45cm]
+  \end{tabular}
+
+  \vfill
+
+\end{titlepage}
+\hypersetup{pageanchor=true}
 
 % ---------------------------------------------------------------------------
-% Ejercicio 1
+% Índice
 % ---------------------------------------------------------------------------
-\section*{Ejercicio 1 (4 puntos)}
+\tableofcontents
+\newpage
 
+% ===========================================================================
+\section{Ejercicio 1: normalidad de \texorpdfstring{$Y_t$}{Y\_t} (4 puntos)}
+
+\subsection{Enunciado}
+
+\begin{cajaEnunciado}
 Sea
 \[
   Y_t = R \cos\bigl(2\pi (f t + \Phi)\bigr)
 \]
-una serie de tiempo, donde $R$ y $\Phi$ son variables aleatorias independientes
-y $f$ es una frecuencia fija. La fase $\Phi$ se distribuye uniforme sobre el
-intervalo $(0,1)$, mientras que la amplitud $R$ tiene una distribución de
-Rayleigh con densidad
+una serie de tiempo, donde $R$ y $\Phi$ son variables aleatorias
+independientes y $f$ es una frecuencia fija. La fase $\Phi$ se distribuye
+uniforme sobre el intervalo $(0,1)$, mientras que la amplitud $R$ tiene una
+distribución de Rayleigh con densidad
 \[
-  f(r) = r\, e^{-r^2/2}, \qquad r > 0.
+  f(r) = r\,e^{-r^2/2}, \qquad r > 0 .
 \]
 Muestre que, para todo $t$, $Y_t$ tiene una distribución normal.
 
-\medskip
-\textbf{Pista.} Defina $X = R \operatorname{sen}\bigl(2\pi (f t + \Phi)\bigr)$
-e $Y = R \cos\bigl(2\pi (f t + \Phi)\bigr)$ y utilice la relación
-$X^2 + Y^2 = R^2$ para calcular la densidad conjunta de $(X, Y)$ a partir de la
-densidad conjunta de $(R, \Phi)$.
+\smallskip
+\textbf{Pista.} Defina $X = R\sen\bigl(2\pi(ft+\Phi)\bigr)$ e
+$Y = R\cos\bigl(2\pi(ft+\Phi)\bigr)$ y utilice la relación $X^2 + Y^2 = R^2$
+para calcular la densidad conjunta de $(X,Y)$ a partir de la densidad conjunta
+de $(R,\Phi)$.
+\end{cajaEnunciado}
 
-\subsection*{Desarrollo}
-\textit{[Pendiente.]}
+\subsection{Solución}
 
-% ---------------------------------------------------------------------------
-% Ejercicio 2
-% ---------------------------------------------------------------------------
-\section*{Ejercicio 2 (3 puntos)}
+En este ejercicio uso el cambio a coordenadas polares que sugiere la pista:
+construyo el par $(X,Y)$ en coordenadas cartesianas a partir del par
+$(R,\Phi)$, obtengo la densidad conjunta y la marginalizo. El cambio se hace
+sobre el ángulo $\theta = 2\pi(ft+\Phi)$ y no sobre $\Phi$; es el único lugar
+donde puede perderse una constante.
 
+\paso{1}{Reducción de la fase a una variable uniforme en $(0,2\pi)$.}
+Sea $\Psi = 2\pi\Phi$. Como $\Phi \sim \mathcal{U}(0,1)$, el cambio lineal de
+escala da $\Psi \sim \mathcal{U}(0,2\pi)$, con densidad
+\[
+  f_\Psi(\psi) = \frac{1}{2\pi}\,\ind{0 < \psi < 2\pi},
+\]
+y $\Psi$ es independiente de $R$, porque es función medible de $\Phi$ y $\Phi$
+es independiente de $R$. Con esta notación,
+\[
+  Y_t = R\cos\bigl(2\pi ft + \Psi\bigr).
+\]
+
+\paso{2}{Densidad conjunta de $(R,\Psi)$.}
+Por independencia, la densidad conjunta es el producto de las marginales:
+\[
+  f_{R,\Psi}(r,\psi) = f_R(r)\,f_\Psi(\psi)
+  = \frac{1}{2\pi}\, r\, e^{-r^2/2},
+  \qquad r > 0,\ \psi \in (0,2\pi).
+\]
+
+\paso{3}{Cambio de variables $(R,\Psi) \mapsto (X,Y)$.}
+Defino
+\[
+  X = r\,\sen\bigl(2\pi ft + \psi\bigr), \qquad
+  Y = r\,\cos\bigl(2\pi ft + \psi\bigr),
+\]
+y escribo $\theta = 2\pi ft + \psi$ para aligerar la notación. La matriz
+jacobiana de la transformación es
+\[
+  J = \begin{pmatrix}
+        \dfrac{\partial X}{\partial r} & \dfrac{\partial X}{\partial \psi} \\[2mm]
+        \dfrac{\partial Y}{\partial r} & \dfrac{\partial Y}{\partial \psi}
+      \end{pmatrix}
+  = \begin{pmatrix}
+      \sen\theta & r\cos\theta \\
+      \cos\theta & -r\sen\theta
+    \end{pmatrix},
+\]
+cuyo determinante es
+\[
+  \det J = -r\sen^2\theta - r\cos^2\theta = -r\,(\sen^2\theta + \cos^2\theta) = -r,
+  \qquad |\det J| = r .
+\]
+La aplicación $(r,\psi) \mapsto (x,y)$ es biyectiva salvo por el origen y una
+semirrecta, conjuntos de medida nula que no afectan la densidad. Por el
+teorema del cambio de variables,
+\[
+  f_{X,Y}(x,y) = \frac{f_{R,\Psi}\bigl(r(x,y),\,\psi(x,y)\bigr)}{|\det J|}.
+\]
+
+\paso{4}{Cálculo de la densidad conjunta.}
+Sustituyendo y usando $r^2 = x^2 + y^2$:
+\[
+  f_{X,Y}(x,y)
+  = \frac{\dfrac{1}{2\pi}\, r\, e^{-r^2/2}}{r}
+  = \frac{1}{2\pi}\, e^{-(x^2+y^2)/2}.
+\]
+
+\paso{5}{Factorización y marginal de $Y$.}
+\[
+  \frac{1}{2\pi}\, e^{-(x^2+y^2)/2}
+  = \left(\frac{1}{\sqrt{2\pi}}\, e^{-x^2/2}\right)
+    \left(\frac{1}{\sqrt{2\pi}}\, e^{-y^2/2}\right).
+\]
+La conjunta factoriza en un producto de una función de $x$ y una de $y$, así
+que $X$ e $Y$ son \emph{independientes} y cada una es normal estándar:
+\[
+  X \sim \mathcal{N}(0,1), \qquad Y \sim \mathcal{N}(0,1), \qquad X \perp Y .
+\]
+En particular, la marginal de $Y$ es el segundo factor. Como $Y$ es, por
+construcción, la variable $Y_t$ y el razonamiento no usó el valor de $t$
+solo que $t$ es fijo, la conclusión vale para todo $t$:
+\[
+  \boxed{\;Y_t \sim \mathcal{N}(0,1) \quad \text{para todo } t \in \mathbb{Z}\;}
+\]
+Queda un punto por cerrar. La Clase 1 (diapositiva 10) define el proceso
+gaussiano pidiendo que $Y_t$ sea normal para todo $t$. Acá concluimos que cada
+variable individual es normal, pero para afirmar que $Y_t$ sea una variable
+normal no es lo mismo que afirmar que sea un proceso gaussiano: hace falta que
+todo vector $(Y_{t_1},\dots,Y_{t_n})$ tenga distribución normal multivariante.
+Para armar un vector con dos componentes usamos el mismo cambio de variables.
+Para $t = 0$ el par
+\[
+  U = R\cos\Psi, \qquad V = R\sen\Psi
+\]
+es normal bivariado estándar, y la identidad
+$\cos(\alpha+\Psi) = \cos\alpha\cos\Psi - \sen\alpha\sen\Psi$ da
+\[
+  Y_t = R\cos(2\pi ft + \Psi) = U\cos(2\pi ft) - V\sen(2\pi ft).
+\]
+Entonces cualquier $(Y_{t_1},\dots,Y_{t_n})$ es una transformación lineal de
+$(U,V)$, y una transformación lineal de un vector normal es normal
+multivariada. Por lo tanto es un proceso gaussiano.
+
+\paso{6}{Verificación.}
+\begin{itemize}
+  \item \textbf{Momentos por cálculo directo} \ok: con
+        $\E[R^2] = \int_0^\infty r^3 e^{-r^2/2}\,dr = 2$ y, por la uniformidad
+        de $\Psi$ sobre la circunferencia completa,
+        $\E[\cos(2\pi ft + \Psi)] = 0$ y
+        $\E[\cos^2(2\pi ft + \Psi)] = \tfrac12$,
+        \[
+          \E[Y_t] = \E[R]\,\E[\cos(2\pi ft + \Psi)] = 0,
+          \qquad
+          \E[Y_t^2] = \E[R^2]\,\E[\cos^2(2\pi ft + \Psi)]
+          = 2 \cdot \tfrac12 = 1,
+        \]
+        que son la media y la varianza de $\mathcal{N}(0,1)$.
+  \item \textbf{Caso conocido} \ok: si se toma $f = 0$, entonces
+        $Y_t = R\cos\Psi$ y el resultado dice que la proyección de un vector
+        con módulo de Rayleigh y ángulo uniforme es normal estándar, que es la
+        base del método de Box--Muller.
+\end{itemize}
+
+
+% ===========================================================================
+\section{Ejercicio 2: varianza de la media muestral (3 puntos)}
+
+\subsection{Enunciado}
+
+\begin{cajaEnunciado}
 Sea
 \[
-  Y_t = \mu + \varepsilon_t + \varepsilon_{t-1}
+  Y_t = \mu + \eps_t + \eps_{t-1},
 \]
-donde $\varepsilon_t$ es un ruido blanco de media $0$. Sea
+donde $\eps_t$ es un ruido blanco de media $0$. Sea
 \[
-  \bar{Y}_t = \frac{1}{n} \sum_{i=1}^{n} Y_i .
+  \bar{Y} = \frac{1}{n}\sum_{i=1}^{n} Y_i .
 \]
-Encuentre $\operatorname{Var}\bigl(\bar{Y}\bigr)$.
+Encuentre $\Var\bigl(\bar{Y}\bigr)$.
+\end{cajaEnunciado}
 
-\subsection*{Desarrollo}
-\textit{[Pendiente.]}
+El enunciado no fija la varianza del ruido, así que asumo que tiene varianza
+finita; por eso denoto $\Var(\eps_t) = \sigma^2 \in (0,\infty)$ y el resultado se
+expresa en función de $\sigma^2$ y de $n$.
 
-% ---------------------------------------------------------------------------
-% Ejercicio 3
-% ---------------------------------------------------------------------------
-\section*{Ejercicio 3 (3 puntos)}
+\subsection{Solución}
 
+En este ejercicio calculo la varianza de una suma de variables
+correlacionadas, que no es la suma de las varianzas: aparecen los términos
+cruzados. La forma más directa es escribir $Y_t - \mu = (1+L)\eps_t$, calcular
+la función de autocovarianza $R(\tau)$ y después sumar la matriz de
+covarianzas completa de $(Y_1,\dots,Y_n)$.
+
+\paso{1}{Media del proceso.}
+Por linealidad de la esperanza y $\E[\eps_t] = 0$ resulta
+$\E[Y_t] = \mu + \E[\eps_t] + \E[\eps_{t-1}] = \mu$, que no depende de $t$.
+
+\paso{2}{Función de autocovarianza.}
+Con $Y_t - \mu = \eps_t + \eps_{t-1}$ y $\tau \ge 0$,
+\[
+  R(\tau) = \Cov(Y_t, Y_{t-\tau})
+  = \Cov\bigl(\eps_t + \eps_{t-1},\ \eps_{t-\tau} + \eps_{t-\tau-1}\bigr).
+\]
+Por bilinealidad de la covarianza abrimos los cuatro términos:
+\begin{align*}
+  \Cov(\eps_t, \eps_{t-\tau})         &= \sigma^2\,\ind{\tau = 0}, \\
+  \Cov(\eps_t, \eps_{t-\tau-1})       &= \sigma^2\,\ind{\tau = -1}, \\
+  \Cov(\eps_{t-1}, \eps_{t-\tau})     &= \sigma^2\,\ind{\tau = 1}, \\
+  \Cov(\eps_{t-1}, \eps_{t-\tau-1})   &= \sigma^2\,\ind{\tau = 0},
+\end{align*}
+donde cada indicador proviene de que $\Cov(\eps_a,\eps_b) = \sigma^2$ si
+$a = b$ y $0$ en caso contrario. Sumando y usando la simetría
+$R(-\tau) = R(\tau)$:
+\[
+  R(0) = 2\sigma^2, \qquad R(1) = R(-1) = \sigma^2, \qquad
+  R(\tau) = 0 \ \text{ para } |\tau| \ge 2 .
+\]
+Como $R(\tau)$ no depende de $t$, el proceso también cumple la segunda
+condición de estacionariedad débil. Además es, por su propia definición, un
+MA(1): $Y_t - \mu = \eps_t + \eps_{t-1}$.
+
+\paso{3}{La varianza de $\bar{Y}$ como doble suma.}
+Por definición de $\bar{Y}$ y bilinealidad,
+\[
+  \Var(\bar{Y})
+  = \Cov\left(\frac{1}{n}\sum_{i=1}^{n} Y_i,\ \frac{1}{n}\sum_{j=1}^{n} Y_j\right)
+  = \frac{1}{n^2}\sum_{i=1}^{n}\sum_{j=1}^{n} \Cov(Y_i, Y_j)
+  = \frac{1}{n^2}\sum_{i=1}^{n}\sum_{j=1}^{n} R\bigl(|i-j|\bigr).
+\]
+
+\paso{4}{Conteo de los términos no nulos.}
+La matriz $\bigl(R(|i-j|)\bigr)_{i,j=1}^{n}$ es de Toeplitz y solo tiene tres
+diagonales no nulas:
+\begin{itemize}
+  \item la diagonal principal ($i = j$), con $n$ entradas iguales a
+        $R(0) = 2\sigma^2$;
+  \item las dos diagonales adyacentes ($|i-j| = 1$), con $2(n-1)$ entradas
+        iguales a $R(1) = \sigma^2$;
+  \item todas las restantes ($|i-j| \ge 2$), nulas.
+\end{itemize}
+Entonces
+\[
+  \Var(\bar{Y})
+  = \frac{1}{n^2}\Bigl[\, n \cdot 2\sigma^2 + 2(n-1)\cdot \sigma^2 \Bigr]
+  = \frac{2\sigma^2 n + 2\sigma^2(n-1)}{n^2}
+  = \frac{2\sigma^2(2n-1)}{n^2}.
+\]
+
+\paso{5}{Contraste con la fórmula general del curso.}
+La fórmula de la varianza de la media muestral que se ve en la materia,
+\[
+  \Var(\bar{Y}) = \frac{1}{n}\left[ R(0) + 2\sum_{\tau=1}^{n-1}
+  \left(1 - \frac{\tau}{n}\right) R(\tau) \right],
+\]
+se reduce aquí a un solo término, porque $R(\tau) = 0$ para $\tau \ge 2$:
+\[
+  \Var(\bar{Y})
+  = \frac{1}{n}\left[ 2\sigma^2 + 2\left(1 - \frac{1}{n}\right)\sigma^2 \right]
+  = \frac{2\sigma^2(2n-1)}{n^2} \ \ok .
+\]
+
+\paso{6}{Verificación.}
+\begin{itemize}
+  \item \textbf{Expansión directa} \ok: al sumar las observaciones los $\eps_i$
+        interiores aparecen dos veces y los extremos una sola,
+        \[
+          \sum_{i=1}^{n} Y_i = n\mu + \eps_0 + \eps_n + 2\sum_{i=1}^{n-1}\eps_i .
+        \]
+        Como los $\eps_i$ son incorrelados,
+        \[
+          \Var\left(\sum_{i=1}^{n} Y_i\right)
+          = \sigma^2 + \sigma^2 + 4(n-1)\sigma^2 = (4n-2)\sigma^2,
+        \]
+        y dividiendo por $n^2$ se recupera $\frac{2\sigma^2(2n-1)}{n^2}$.
+  \item \textbf{Comportamiento asintótico} \ok:
+        $\frac{2\sigma^2(2n-1)}{n^2} = \frac{4\sigma^2}{n} - \frac{2\sigma^2}{n^2}$,
+        de modo que $\Var(\bar{Y}) \sim \frac{4\sigma^2}{n}$. Si las $Y_t$
+        fueran independientes con la misma varianza marginal $2\sigma^2$, se
+        obtendría $\frac{2\sigma^2}{n}$. En las observaciones reales,
+        correlacionadas con $\rho_1 = \frac12$, la varianza de la media es
+        $\frac{2\sigma^2(2n-1)}{n^2}$, es decir $(2 - \frac1n)$ veces la varianza
+        que tendría la media con observaciones independientes: un factor que
+        tiende a $2$ y no es exactamente $2$ para todo $n$.
+  \item \textbf{Coherencia con la fórmula de MA(1) del curso} \ok: escribiendo
+        $Y_t - \mu = \eps_t - \theta\eps_{t-1}$ se identifica $\theta = -1$; la
+        Clase 3 (diapositiva 9) da entonces
+        $\Var(Y_t) = \sigma^2(1+\theta^2) = 2\sigma^2$ y
+        $\rho_1 = \frac{-\theta}{1+\theta^2} = \frac12$, que coincide con lo
+        obtenido en los Pasos 2 y 4.
+\end{itemize}
+
+\[
+  \boxed{\;\Var(\bar{Y}) = \frac{2\sigma^2\,(2n-1)}{n^2}
+  = \frac{4\sigma^2}{n} - \frac{2\sigma^2}{n^2}
+  \;\sim\; \frac{4\sigma^2}{n}\;}
+\]
+
+% ===========================================================================
+\section{Ejercicio 3: función de autocorrelación (3 puntos)}
+
+\subsection{Enunciado}
+
+\begin{cajaEnunciado}
 Sea
 \[
-  Y_t = -1 + (10)\,\varepsilon_t + (0)\,\varepsilon_{t-1} + (-1)\,\varepsilon_{t-2}.
+  Y_t = -1 + (10)\,\eps_t + (0)\,\eps_{t-1} + (-1)\,\eps_{t-2} .
 \]
 Encuentre la función de autocorrelación de $Y_t$.
+\end{cajaEnunciado}
 
-\subsection*{Desarrollo}
-\textit{[Pendiente.]}
+\subsection{Solución}
+
+Calculo primero la autocovarianza de $Y_t$ y después normalizo por
+$R(0)$.
+
+\paso{1}{Media y eliminación de la constante.}
+Por linealidad y $\E[\eps_t] = 0$ resulta
+$\E[Y_t] = -1 + 10\,\E[\eps_t] + 0\cdot\E[\eps_{t-1}] - \E[\eps_{t-2}] = -1$.
+Como sumar la misma constante a ambas variables no altera su covarianza, la
+constante no interviene en $r(\tau)$ y trabajamos con
+\[
+  Z_t = Y_t + 1 = 10\,\eps_t + 0\cdot\eps_{t-1} - \eps_{t-2}
+  = \sum_{j=0}^{2} \psi_j\,\eps_{t-j},
+  \qquad (\psi_0, \psi_1, \psi_2) = (10,\, 0,\, -1).
+\]
+
+\paso{2}{Autocovarianza de un proceso lineal.}
+Con $\tau \ge 0$,
+\begin{align*}
+  R(\tau) = \Cov(Z_t, Z_{t-\tau})
+  &= \Cov\left(\sum_{j=0}^{2}\psi_j \eps_{t-j},
+                  \sum_{k=0}^{2}\psi_k \eps_{t-\tau-k}\right) \\
+  &= \sum_{j=0}^{2}\sum_{k=0}^{2} \psi_j \psi_k\,
+     \Cov\bigl(\eps_{t-j}, \eps_{t-\tau-k}\bigr) \\
+  &= \sigma^2 \sum_{k=0}^{2} \psi_k \psi_{k+\tau},
+\end{align*}
+donde en el último paso comparo los índices de los términos: los dos factores
+$\eps_{t-j}$ y $\eps_{t-\tau-k}$ son \emph{incorrelados} salvo que sus índices
+sean iguales, es decir, salvo que $t - j = t - \tau - k$, que se despeja en
+$j = \tau + k$. Por eso la forma correcta de escribir el producto que queda es
+$\psi_k\psi_{k+\tau}$. Como $\psi_\ell = 0$ para todo $\ell \notin \{0,1,2\}$, la
+suma solo toma valores con ambos índices en el rango $\{0,1,2\}$.
+
+\paso{3}{Cálculo rezago por rezago.}
+Aplico la fórmula del Paso 2 a cada $\tau$; la suma es finita porque solo
+sobreviven los pares $(k, k+\tau)$ con ambos índices en $\{0,1,2\}$:
+\begin{align*}
+  R(0) &= \sigma^2\bigl(\psi_0^2 + \psi_1^2 + \psi_2^2\bigr)
+        = \sigma^2\bigl(100 + 0 + 1\bigr) = 101\,\sigma^2, \\[1mm]
+  R(1) &= \sigma^2\bigl(\psi_0\psi_1 + \psi_1\psi_2\bigr)
+        = \sigma^2\bigl(10\cdot 0 + 0\cdot(-1)\bigr) = 0, \\[1mm]
+  R(2) &= \sigma^2\bigl(\psi_0\psi_2\bigr)
+        = \sigma^2\bigl(10\cdot(-1)\bigr) = -10\,\sigma^2, \\[1mm]
+  R(\tau) &= 0 \quad \text{para } \tau \ge 3,
+\end{align*}
+porque para $\tau \ge 3$ no hay ningún par de índices que se solape. La
+autocovarianza es simétrica, $R(-\tau) = R(\tau)$.
+
+\paso{4}{Función de autocorrelación.}
+Normalizando por $R(0) = 101\sigma^2$:
+\[
+  r(0) = \frac{101\sigma^2}{101\sigma^2} = 1, \qquad
+  r(1) = 0, \qquad
+  r(2) = \frac{-10\sigma^2}{101\sigma^2} = -\frac{10}{101} \approx -0{,}0990,
+\]
+y $r(\tau) = 0$ para todo $\tau \ge 3$. Los valores en rezagos negativos
+coinciden: $r(-\tau) = r(\tau)$. El correlograma resultante se muestra en la
+Figura~\ref{fig:correlograma}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.25cm, y=3.4cm]
+  % ejes
+  \draw[->, ubagris] (-0.45,0) -- (7.0,0) node[right] {$\tau$};
+  \draw[->, ubagris] (0,-0.30) -- (0,1.28) node[left] {$r(\tau)$};
+  % tallos
+  \foreach \x/\v in {0/1, 1/0, 2/-0.0990099, 3/0, 4/0, 5/0, 6/0}{
+    \draw[ubaazul, thick] (\x,0) -- (\x,\v);
+    \fill[ubaazul] (\x,\v) circle (2.1pt);
+    \node[ubagris, font=\scriptsize] at (\x,-0.235) {$\x$};
+  }
+  % valor no nulo
+  \node[ubaazul, font=\scriptsize, anchor=south west] at (2.10,0.03) {$-\frac{10}{101}$};
+\end{tikzpicture}
+\caption{Correlograma teórico de $Y_t$. La ACF vale $1$ en el rezago cero, se
+anula en el rezago uno y toma el valor $-10/101 \approx -0{,}099$ en el rezago
+dos; a partir de $\tau = 3$ es idénticamente nula, como se espera en un
+proceso de media móvil de orden dos.}
+\label{fig:correlograma}
+\end{figure}
+
+\paso{5}{Verificación con la fórmula de MA($q$) del curso.}
+Factorizando el $10$ se lleva el proceso a la convención del material
+(Clase 3, diapositiva 10), $Z_t = \eps_t - \theta_1\eps_{t-1} - \theta_2\eps_{t-2}$:
+\[
+  Z_t = 10\Bigl[\eps_t - 0\cdot\eps_{t-1} - 0{,}1\cdot\eps_{t-2}\Bigr]
+  \quad\Longrightarrow\quad \theta_1 = 0, \quad \theta_2 = 0{,}1 .
+\]
+Con $\sigma_e^2 = 100\sigma^2$,
+\begin{align*}
+  \Var(Z_t) &= \sigma_e^2\bigl(1 + \theta_1^2 + \theta_2^2\bigr)
+             = 100\sigma^2\bigl(1 + 0 + 0{,}01\bigr) = 101\sigma^2 \ \ok \\[1mm]
+  r_1 &= \frac{-\theta_1 + \theta_1\theta_2}{1 + \theta_1^2 + \theta_2^2}
+       = \frac{0 + 0}{1{,}01} = 0 \ \ok \\[1mm]
+  r_2 &= \frac{-\theta_2}{1 + \theta_1^2 + \theta_2^2}
+       = \frac{-0{,}1}{1{,}01} = -\frac{10}{101} \ \ok
+\end{align*}
+Ambas vías coinciden.
+
+\[
+  \boxed{\;
+  r(0) = 1, \quad r(1) = 0, \quad r(2) = -\frac{10}{101}, \quad
+  r(\tau) = 0 \ \ (\tau \ge 3),
+  \qquad \Var(Y_t) = 101\,\sigma^2
+  \;}
+\]
 
 \end{document}
