@@ -8,6 +8,8 @@ dependencies = [
     "numpy>=2.1",
     "pandas>=2.2",
     "matplotlib>=3.9",
+    "statsmodels>=0.15.0",
+    "arch>=9.0.0",
 ]
 
 [project.optional-dependencies]
