@@ -12,6 +12,7 @@ dependencies = [
     "arch>=9.0.0",
     "fastf1>=3.10.0",
     "jupyter>=1.1.1",
+    "scikit-learn>=1.9.1",
 ]
 
 [project.optional-dependencies]
