@@ -10,6 +10,8 @@ dependencies = [
     "matplotlib>=3.9",
     "statsmodels>=0.15.0",
     "arch>=9.0.0",
+    "fastf1>=3.10.0",
+    "jupyter>=1.1.1",
 ]
 
 [project.optional-dependencies]

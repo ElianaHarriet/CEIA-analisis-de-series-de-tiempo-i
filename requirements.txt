@@ -1,0 +1,6 @@
+# TP3 — Trabajo Final: dependencias de la etapa de extracción y limpieza
+# Instalar con: uv sync   (o: pip install -r requirements.txt)
+fastf1>=3.10.0
+jupyter>=1.1.1
+numpy>=2.1
+pandas>=2.2
