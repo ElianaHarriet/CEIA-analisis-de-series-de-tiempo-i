@@ -58,8 +58,19 @@ def read_eda_config():
 
 
 def load_main(cfg):
-    """Carga el CSV de la serie principal (small: <= 56 filas)."""
+    """Carga el CSV de la serie principal (small: <= 56 filas).
+
+    ANTI-FUGA: track_temp se rezaga a t−1. En el fit, la temperatura medida al
+    final de la vuelta t no debe usarse para explicar el gap de esa misma vuelta
+    (en pronóstico no se conoce hasta que la vuelta termina).
+    """
     df = pd.read_csv(DATA_DIR / f"{cfg['serie']}.csv")
+    if 'track_temp' in df.columns:
+        temp = df['track_temp']
+        df['track_temp'] = temp.shift(1)
+        # primera fila: no existe t−1 en la serie; se usa el valor más antiguo
+        # (el de la propia vuelta, la más vieja del dataset: sin información futura)
+        df.loc[df.index[0], 'track_temp'] = temp.iloc[0]
     return df
 
 
