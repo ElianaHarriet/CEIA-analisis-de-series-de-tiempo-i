@@ -21,6 +21,7 @@ tp3/
 │  └─ models.py                 # modelos, métricas y figuras (importada por 03)
 ├─ data/                        # CSV intermedios (commiteados)
 ├─ outputs/                     # 3 .md + 6 figuras (regenerados por run_all.sh)
+├─ informe/                     # informe LaTeX (main.tex + main.pdf)
 ├─ cache_fastf1/                # caché de FastF1 (NO se entrega, en .gitignore)
 ├─ run_all.sh                   # regenera outputs/ completo
 └─ TP_3_AST_1.pdf               # enunciado
@@ -37,6 +38,19 @@ uv sync        # instala las dependencias de pyproject.toml/uv.lock
 
 Requisitos: Python 3.13 + `uv`. Sin internet: la etapa 01 lee
 `cache_fastf1/`; si no existe, la primera corrida descarga los datos de FastF1.
+
+## Informe
+
+El informe (`informe/main.tex`, 8 pp.) **no entra en `run_all.sh`**: se
+compila aparte, desde `tp3/`:
+
+```bash
+latexmk -pdf informe/main.tex   # genera informe/main.pdf
+```
+
+Requiere una distribución LaTeX con `babel` español, `tcolorbox` y
+`subcaption` (TeX Live o MacTeX completo). Las figuras se referencian desde
+`../outputs/figures/`, así que primero corré `./run_all.sh`.
 
 ## Determinismo
 
