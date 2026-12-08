@@ -1,6 +1,11 @@
-# TP3 — Trabajo Final: dependencias de la etapa de extracción y limpieza
+# TP3 — Trabajo Final: dependencias de los 3 notebooks (01 extracción, 02 EDA, 03 modelos)
 # Instalar con: uv sync   (o: pip install -r requirements.txt)
+# Versiones mínimas alineadas con pyproject.toml / uv.lock (verificado 2026-12-08)
 fastf1>=3.10.0
 jupyter>=1.1.1
 numpy>=2.1
 pandas>=2.2
+matplotlib>=3.9
+statsmodels>=0.15.0
+scipy>=1.14
+scikit-learn>=1.9.1
