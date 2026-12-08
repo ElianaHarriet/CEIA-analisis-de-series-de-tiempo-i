@@ -158,7 +158,7 @@ def _run_tests(x, serie_name, transform_name):
 
     stat_adf, p_adf, *_ = adfuller(x, autolag='AIC')
     concl_adf = ('se rechaza H0 → es estacionaria' if p_adf < ALFA
-                 else 'no se rechaza H0 → no se rechaza estacionariedad (raíz unitaria posible)')
+                 else 'no se rechaza H0 → sin evidencia de estacionariedad (raíz unitaria posible)')
     rows.append({'serie': serie_name, 'transformación': transform_name, 'test': 'ADF (H0: raíz unitaria)',
                  'estadístico': stat_adf, 'p-value': p_adf, 'conclusión al 5%': concl_adf})
 
@@ -194,7 +194,7 @@ def suggest_d(test_rows, main_name):
         for r in test_rows:
             if r['serie'] == main_name and r['transformación'] == transform and r['test'].startswith(test):
                 return 'estacionaria' in r['conclusión al 5%'] and 'no es estacionaria' not in r['conclusión al 5%'] \
-                    and 'no se rechaza estacionariedad' not in r['conclusión al 5%']
+                    and 'sin evidencia de estacionariedad' not in r['conclusión al 5%']
         return None
 
     nivel_adf_ok = concl('nivel', 'ADF')      # True si ADF dice estacionaria

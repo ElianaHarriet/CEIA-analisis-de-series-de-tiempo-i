@@ -10,13 +10,13 @@
 
 | serie | transformación | test | estadístico | p-value | conclusión al 5% |
 |---|---|---|---|---|---|
-| race_green | nivel | ADF (H0: raíz unitaria) | -1.1899 | 0.6779 | no se rechaza H0 → no se rechaza estacionariedad (raíz unitaria posible) |
+| race_green | nivel | ADF (H0: raíz unitaria) | -1.1899 | 0.6779 | no se rechaza H0 → sin evidencia de estacionariedad (raíz unitaria posible) |
 | race_green | nivel | KPSS (H0: estacionaria) | 0.1383 | 0.1000 | no se rechaza H0 → es estacionaria |
 | race_green | 1ª diferencia | ADF (H0: raíz unitaria) | -4.1758 | 0.0007 | se rechaza H0 → es estacionaria |
 | race_green | 1ª diferencia | KPSS (H0: estacionaria) | 0.0578 | 0.1000 | no se rechaza H0 → es estacionaria |
-| clean_stint | nivel | ADF (H0: raíz unitaria) | -1.7325 | 0.4144 | no se rechaza H0 → no se rechaza estacionariedad (raíz unitaria posible) |
+| clean_stint | nivel | ADF (H0: raíz unitaria) | -1.7325 | 0.4144 | no se rechaza H0 → sin evidencia de estacionariedad (raíz unitaria posible) |
 | clean_stint | nivel | KPSS (H0: estacionaria) | 0.5394 | 0.0328 | se rechaza H0 → no es estacionaria |
-| clean_stint | 1ª diferencia | ADF (H0: raíz unitaria) | -1.4145 | 0.5753 | no se rechaza H0 → no se rechaza estacionariedad (raíz unitaria posible) |
+| clean_stint | 1ª diferencia | ADF (H0: raíz unitaria) | -1.4145 | 0.5753 | no se rechaza H0 → sin evidencia de estacionariedad (raíz unitaria posible) |
 | clean_stint | 1ª diferencia | KPSS (H0: estacionaria) | 0.3384 | 0.1000 | no se rechaza H0 → es estacionaria |
 
 ## Orden de diferenciación sugerido: d = 1

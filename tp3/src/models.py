@@ -438,6 +438,8 @@ def plot_residuals(resid, winner_name, out_path=None):
 
     qqplot(resid, line='s', ax=axes[1, 0])
     axes[1, 0].set_title('Q-Q plot')
+    axes[1, 0].set_xlabel('Cuantiles teóricos')
+    axes[1, 0].set_ylabel('Cuantiles muestrales')
 
     nlags = min(10, len(resid) // 2 - 1)
     vals = acf(resid, nlags=nlags, fft=True)
