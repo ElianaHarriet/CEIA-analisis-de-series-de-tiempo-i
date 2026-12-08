@@ -402,23 +402,30 @@ def plot_fitted(train, fitted_arima, fitted_arimax, fitted_gbr, out_path=None):
     return path
 
 
-def plot_forecasts(eval_df, frames_h5, out_path=None):
-    """fig5: evaluación con real y pronósticos a h=5 de los 4 modelos,
-    IC 95 % para ARIMA y ARIMAX, líneas en 1,0 s y 1,5 s."""
+def plot_forecasts(eval_df, frames, out_path=None):
+    """fig5: evaluación con real y pronósticos a h=1 y h=5 de los 4 modelos,
+    IC 95 % para ARIMA y ARIMAX a h=5, líneas en 1,0 s y 1,5 s.
+
+    ``frames`` es el dict devuelto por ``walk_forward``: {h: {modelo: df}}.
+    h=1 se dibuja punteado con marcador cuadrado, h=5 punteado discontinuo
+    con marcador circular."""
     fig, ax = plt.subplots(figsize=(12, 5))
     ax.plot(eval_df['LapNumber'], eval_df['gap_s'], color='black', lw=1.8, label='real')
 
     colors = {'naive': 'tab:gray', 'arima': 'tab:blue', 'arimax': 'tab:green', 'gbr': 'tab:red'}
-    for name in MODELS:
-        f = frames_h5[name].drop_duplicates(subset='lap', keep='first')
-        ax.plot(f['lap'], f['pred'], color=colors[name], lw=1.2, ls='--',
-                marker='o', ms=3, label=f'{name} (h=5)')
-        if f['lo'].notna().any():  # intervalo de confianza del 95 %
-            ax.fill_between(f['lap'], f['lo'], f['hi'], color=colors[name], alpha=0.12)
+    styles = {1: dict(ls=':', marker='s', ms=2.5, lw=1.0),
+              5: dict(ls='--', marker='o', ms=3, lw=1.2)}
+    for h in sorted(frames):
+        for name in MODELS:
+            f = frames[h][name].drop_duplicates(subset='lap', keep='first')
+            ax.plot(f['lap'], f['pred'], color=colors[name], label=f'{name} (h={h})',
+                    **styles.get(h, dict(ls='--', marker='o', ms=3, lw=1.2)))
+            if h == 5 and f['lo'].notna().any():  # IC 95 % solo a h=5
+                ax.fill_between(f['lap'], f['lo'], f['hi'], color=colors[name], alpha=0.12)
 
     ax.axhline(1.0, color='tab:blue', ls=':', lw=1, label='1,0 s (DRS)')
     ax.axhline(1.5, color='tab:red', ls=':', lw=1, label='1,5 s (aire sucio)')
-    ax.set_title('Pronósticos a h = 5 — tramo de evaluación (con IC 95 % para ARIMA/ARIMAX)')
+    ax.set_title('Pronósticos a h = 1 y h = 5 — tramo de evaluación (IC 95 % ARIMA/ARIMAX a h = 5)')
     ax.set_xlabel('Vuelta')
     ax.set_ylabel('gap_s (segundos)')
     ax.legend(fontsize=8, ncol=2)
