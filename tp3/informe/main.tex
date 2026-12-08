@@ -149,7 +149,7 @@ gap entre ambos pilotos, y aportan las condiciones de carrera (neumáticos,
 DRS, aire sucio, temperatura de pista) información útil para hacerlo?}
 
 Para responderla se extrajeron las 56 vueltas de la carrera con FastF1, se
-construyó una serie limpia de 51 vueltas, se hizo un análisis exploratorio
+construyó una serie limpia de 49 vueltas, se hizo un análisis exploratorio
 con tests de raíz unitaria y se compararon cuatro modelos (naive, ARIMA,
 ARIMAX y gradient boosting) con validación walk-forward y métricas de error
 estándar. El resultado es honesto y un poco contraintuitivo: el mejor modelo
@@ -182,7 +182,7 @@ variables principales:
 \end{itemize}
 
 Se generaron tres archivos: \texttt{full\_race.csv} (las 56 vueltas),
-\texttt{race\_green.csv} (51 vueltas, la serie principal) y
+\texttt{race\_green.csv} (49 vueltas, la serie principal) y
 \texttt{clean\_stint.csv} (11 vueltas, el tramo final de persecución).
 
 % ===========================================================================
@@ -199,7 +199,9 @@ con neutralizaciones y paradas. Las dificultades principales fueron:
     (que arranca en la vuelta 6), porque el gap ahí refleja la
     neutralización, no la velocidad relativa real.
   \item \textbf{Neutralización tardía.} Las vueltas 44 y 45 (códigos 12 y
-    21) también neutralizaron la pista dentro del tramo final.
+    21) también neutralizaron la pista dentro del tramo final: quedan
+    excluidas de \texttt{race\_green} (que pasa de 51 a 49 vueltas), igual
+    que el bloque inicial.
   \item \textbf{Paradas en boxes.} Hubo cuatro: HAM (vueltas 13--14,
     MEDIUM$\to$HARD y 28--29) y VER (17--18, MEDIUM$\to$MEDIUM y 39--40,
     MEDIUM$\to$HARD). Para \texttt{clean\_stint} se arranca después de la
@@ -225,7 +227,8 @@ cambio de signo (VER nunca adelantó a HAM en el tramo medido).
 
 \texttt{clean\_stint} tiene solo 11 vueltas ($<30$), insuficiente para
 modelar; se usa como zoom de la persecución final. La serie principal es
-\texttt{race\_green}: $N = 51$ vueltas (6 $\to$ 56). Estadísticas
+\texttt{race\_green}: $N = 49$ vueltas (6 $\to$ 56, sin las vueltas
+44--45). Estadísticas
 descriptivas de la serie principal:
 
 \begin{table}[H]
@@ -237,9 +240,9 @@ descriptivas de la serie principal:
 \toprule
 variable & media & desvío & mínimo & máximo \\
 \midrule
-\texttt{gap\_s}        & $-3.6656$ & $9.4530$  & $-22.4850$ & $7.6470$ \\
-\texttt{delta\_tyre\_life} & $0.9020$  & $9.5357$  & $-16.0$    & $11.0$   \\
-\texttt{track\_temp}   & $26.9373$ & $0.5692$  & $26.0$     & $28.0$   \\
+\texttt{gap\_s}        & $-3.9856$ & $9.5086$  & $-22.4850$ & $7.6470$ \\
+\texttt{delta\_tyre\_life} & $0.4898$  & $9.5025$  & $-16.0$    & $11.0$   \\
+\texttt{track\_temp}   & $26.9633$ & $0.5652$  & $26.0$     & $28.0$   \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -262,10 +265,10 @@ en primera diferencia, al 5\%:
 \toprule
 serie & transformación & test & estadístico & p-valor & conclusión \\
 \midrule
-race\_green & nivel & ADF  & $-1.1899$ & $0.6779$ & sin evidencia de estacionariedad \\
-race\_green & nivel & KPSS & $0.1383$  & $0.1000$ & es estacionaria \\
-race\_green & 1.\,dif & ADF  & $-4.1758$ & $0.0007$ & es estacionaria \\
-race\_green & 1.\,dif & KPSS & $0.0578$  & $0.1000$ & es estacionaria \\
+race\_green & nivel & ADF  & $-1.1308$ & $0.7027$ & sin evidencia de estacionariedad \\
+race\_green & nivel & KPSS & $0.1175$  & $0.1000$ & es estacionaria \\
+race\_green & 1.\,dif & ADF  & $-4.0159$ & $0.0013$ & es estacionaria \\
+race\_green & 1.\,dif & KPSS & $0.0599$  & $0.1000$ & es estacionaria \\
 clean\_stint & nivel & ADF  & $-1.7325$ & $0.4144$ & sin evidencia de estacionariedad \\
 clean\_stint & nivel & KPSS & $0.5394$  & $0.0328$ & no es estacionaria \\
 clean\_stint & 1.\,dif & ADF  & $-1.4145$ & $0.5753$ & sin evidencia de estacionariedad \\
@@ -293,15 +296,15 @@ parece a ruido blanco.
 \toprule
 exógena & $\Corr(\texttt{gap}, x)$ & $\Corr(\Delta\texttt{gap}, x)$ \\
 \midrule
-\texttt{delta\_tyre\_life} & $0.9162$  & $0.1658$ \\
-\texttt{track\_temp}       & $-0.2318$ & $-0.0038$ \\
-\texttt{aero\_dirty\_lag1} & $0.0704$  & $-0.2169$ \\
-\texttt{drs\_lag1}         & $0.0070$  & $-0.2408$ \\
+\texttt{delta\_tyre\_life} & $0.9141$  & $0.1700$ \\
+\texttt{track\_temp}       & $-0.2013$ & $-0.0055$ \\
+\texttt{aero\_dirty\_lag1} & $0.0867$  & $-0.2177$ \\
+\texttt{drs\_lag1}         & $0.0186$  & $-0.2413$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\texttt{delta\_tyre\_life} correla $0.92$ con el gap en nivel, pero solo
+\texttt{delta\_tyre\_life} correla $0.91$ con el gap en nivel, pero solo
 $0.17$ con la diferencia: correlación de nivel = tendencia compartida, no
 necesariamente capacidad de pronóstico. Las exógenas ``duras'' (DRS, aire
 sucio) correlan apenas con el nivel y moderadamente negativamente con la
@@ -342,8 +345,8 @@ autocorrelación.
 
 \subsection{División y validación}
 
-La serie se divide en \textbf{entrenamiento: vueltas 6--40} (35 vueltas,
-70\%) y \textbf{evaluación: vueltas 41--56} (16 vueltas, 30\%). Los
+La serie se divide en \textbf{entrenamiento: vueltas 6--39} (34 vueltas,
+70\%) y \textbf{evaluación: vueltas 40--56} (15 vueltas, 30\%). Los
 pronósticos se evalúan con \textbf{walk-forward de ventana creciente}: en
 cada paso se reestima el modelo con todos los datos disponibles y se
 pronostica $h = 1$ y $h = 5$ vueltas adelante. El split es temporal (nunca
@@ -371,6 +374,9 @@ Para evitar fugas de información (\emph{data leakage}), en el walk-forward
 las exógenas se toman \emph{pronosticadas}: el \texttt{pit\_dummy} se fija
 en 0 en el futuro (no se puede saber de antemano quién parará) y los rezagos
 se calculan con el estado disponible en el momento de la estimación.
+\texttt{track\_temp} además entra \emph{rezagada a $t-1$}: la temperatura
+se mide al final de la vuelta, así que no puede explicar el gap de esa misma
+vuelta.
 
 \subsection{Métricas}
 
@@ -400,19 +406,19 @@ de \texttt{outputs/} byte a byte idénticos.
 \toprule
 $p$ & $d$ & $q$ & tendencia & AIC & BIC \\
 \midrule
-0 & 1 & 0 & con deriva  & 230.1165 & 233.1692 \\
-0 & 1 & 0 & sin deriva  & \textbf{228.1713} & \textbf{229.6976} \\
-0 & 1 & 1 & con deriva  & 231.6072 & 236.1863 \\
-0 & 1 & 1 & sin deriva  & 229.6754 & 232.7281 \\
-1 & 1 & 0 & con deriva  & 231.5747 & 236.1538 \\
-1 & 1 & 0 & sin deriva  & 229.6461 & 232.6989 \\
-1 & 1 & 1 & con deriva  & 233.5646 & 239.6701 \\
-1 & 1 & 1 & sin deriva  & 231.6382 & 236.2172 \\
+0 & 1 & 0 & con deriva  & 216.0988 & 219.0918 \\
+0 & 1 & 0 & sin deriva  & \textbf{214.1720} & \textbf{215.6686} \\
+0 & 1 & 1 & con deriva  & 217.8203 & 222.3099 \\
+0 & 1 & 1 & sin deriva  & 215.8789 & 218.8719 \\
+1 & 1 & 0 & con deriva  & 217.8138 & 222.3033 \\
+1 & 1 & 0 & sin deriva  & 215.8706 & 218.8636 \\
+1 & 1 & 1 & con deriva  & 219.8131 & 225.7991 \\
+1 & 1 & 1 & sin deriva  & 217.8692 & 222.3587 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-El ganador es $\text{ARIMA}(0,1,0)$ sin deriva (AIC $= 228.17$), que
+El ganador es $\text{ARIMA}(0,1,0)$ sin deriva (AIC $= 214.17$), que
 \textbf{equivale exactamente al naive}: un paseo aleatorio. Es decir, ni el
 ARIMA ni las exógenas superan a la línea base.
 
@@ -420,32 +426,33 @@ ARIMA ni las exógenas superan a la línea base.
 
 \begin{table}[H]
 \centering
-\caption{Resultados walk-forward en el conjunto de evaluación (vueltas 41--56).}
+\caption{Resultados walk-forward en el conjunto de evaluación (vueltas 40--56).}
 \label{tab:metrics}
 \small
 \begin{tabular}{lccrr}
 \toprule
 modelo & $h$ & MAE & RMSE & MASE \\
 \midrule
-naive  & 1 & 0.4960 & 0.5592 & 0.1582 \\
-ARIMA  & 1 & 0.4960 & 0.5592 & 0.1582 \\
-ARIMAX & 1 & 0.7947 & 1.0091 & 0.2535 \\
-GBR    & 1 & 1.0584 & 2.0905 & 0.3376 \\
+naive  & 1 & 1.7655 & 4.8344 & 0.6618 \\
+ARIMA  & 1 & 1.7655 & 4.8344 & 0.6618 \\
+ARIMAX & 1 & 2.0891 & 4.9503 & 0.7831 \\
+GBR    & 1 & 2.3496 & 4.7212 & 0.8808 \\
 \midrule
-naive  & 5 & \textbf{1.4120} & \textbf{1.6667} & \textbf{0.4504} \\
-ARIMA  & 5 & \textbf{1.4120} & \textbf{1.6667} & \textbf{0.4504} \\
-ARIMAX & 5 & 1.5038 & 1.7351 & 0.4797 \\
-GBR    & 5 & 4.9034 & 9.0131 & 1.5642 \\
+naive  & 5 & \textbf{3.0227} & \textbf{5.3814} & \textbf{1.1331} \\
+ARIMA  & 5 & \textbf{3.0227} & \textbf{5.3814} & \textbf{1.1331} \\
+ARIMAX & 5 & 3.1345 & 5.4444 & 1.1750 \\
+GBR    & 5 & 6.9919 & 11.2632 & 2.6210 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Naive y ARIMA coinciden en todas las filas, como corresponde a la
 equivalencia $(0,1,0)$ = paseo aleatorio. A $h = 1$ el MAE es $\approx
-0.50$~s y a $h = 5$ $\approx 1.41$~s: el gap de una vuelta se puede predecir
-bien con ``el valor actual'', pero cinco vueltas adelante el error se triplica.
-El GBR es el peor con diferencia (MASE $> 1$ a $h = 5$): su RMSE de 9~s
-muestra que el árbol se descontrola fuera de la muestra. La figura
+1.77$~s y a $h = 5$ $\approx 3.02$~s: el gap de una vuelta se puede predecir
+razonablemente con ``el valor actual'', pero cinco vueltas adelante el error
+casi se duplica. El GBR es el peor con diferencia (MASE $> 1$ a $h = 5$): su
+RMSE de 11~s muestra que el árbol se descontrola fuera de la muestra. La
+figura
 \ref{fig:pron} muestra los pronósticos; el ARIMA y el naive se superponen
 exactamente.
 
@@ -468,12 +475,13 @@ exactamente.
 
 \subsection{Exógenas: ¿aportan?}
 
-En el ARIMAX, solo \texttt{delta\_tyre\_life} ($0.99$, $p < 0.001$) y
-\texttt{drs\_lag1} ($-3.32$, $p < 0.001$) son significativos; el resto no
-(\texttt{aero\_dirty\_lag1} $p = 0.82$, \texttt{track\_temp} $p = 0.78$,
-\texttt{pit\_dummy} $p = 0.61$). En el GBR las variables más importantes
-son rezagos de la propia diferencia (\texttt{diff\_lag1} $0.47$,
-\texttt{diff\_lag2} $0.14$) y \texttt{pit\_dummy} ($0.21$): el modelo
+En el ARIMAX, solo \texttt{delta\_tyre\_life} ($1.09$, $p < 0.001$) es
+significativo; el resto no (\texttt{aero\_dirty\_lag1} $p = 1.00$,
+\texttt{drs\_lag1} $p = 1.00$, \texttt{track\_temp} $p = 0.97$,
+\texttt{pit\_dummy} $p = 0.58$). En el GBR las variables más importantes
+son rezagos de la propia diferencia (\texttt{diff\_lag1} $0.42$,
+\texttt{diff\_lag3} $0.15$, \texttt{diff\_lag2} $0.11$) y
+\texttt{pit\_dummy} ($0.15$): el modelo
 aprende sobre todo inercia interna, no condiciones de carrera.
 
 \subsection{Residuos}
@@ -487,9 +495,9 @@ aprende sobre todo inercia interna, no condiciones de carrera.
 \toprule
 test & estadístico & p-valor & conclusión \\
 \midrule
-Ljung--Box (rezago 5)  & 2.8737  & 0.7195 & sin autocorrelación \\
-Ljung--Box (rezago 10) & 3.0969  & 0.9791 & sin autocorrelación \\
-Jarque--Bera           & 34.4070 & 0.0000 & residuos no normales \\
+Ljung--Box (rezago 5)  & 4.8192  & 0.4383 & sin autocorrelación \\
+Ljung--Box (rezago 10) & 5.3084  & 0.8696 & sin autocorrelación \\
+Jarque--Bera           & 67.7201 & 0.0000 & residuos no normales \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -513,8 +521,8 @@ adelantamientos. La figura \ref{fig:resid} muestra el diagnóstico completo.
 \begin{cajaEnunciado}
 \textbf{¿Agregar las condiciones de carrera mejora el pronóstico del gap?}
 A $h = 5$, el naive y el ARIMA $(0,1,0)$ sin deriva ---equivalentes---
-obtienen el mejor MAE $= 1.412$~s; el mejor modelo con exógenas (ARIMAX)
-llega a $1.504$~s, es decir, $6.5\%$ peor que la línea base naive/ARIMA.
+obtienen el mejor MAE $= 3.023$~s; el mejor modelo con exógenas (ARIMAX)
+llega a $3.135$~s, es decir, $3.7\%$ peor que la línea base naive/ARIMA.
 En este tramo el gap sigue un paseo aleatorio y las variables de carrera
 solo añaden ruido a la estimación.
 \end{cajaEnunciado}
@@ -524,7 +532,7 @@ aportan para el pronóstico de mediano plazo. Esto no significa que la
 carrera sea azarosa ---el gap obviamente responde a pit stops y DRS--- sino
 que, una vez que el gap se diferencia ($d=1$), lo que queda es
 esencialmente ruido impredecible a cinco vueltas. Las correlaciones de nivel
-tan altas (0.92 con la vida de goma) son, de nuevo, correlación de tendencia
+tan altas (0.91 con la vida de goma) son, de nuevo, correlación de tendencia
 compartida: sirven para \emph{describir} la carrera, no para \emph{predecir}
 el siguiente paso.
 
@@ -547,10 +555,10 @@ la lógica importada desde \texttt{src/} (\texttt{extract.py},
 
 \begin{enumerate}
   \item El mejor pronóstico del gap a $h = 5$ lo da el naive/ARIMA
-    $(0,1,0)$ con MAE $1.412$~s: en primera diferencia el gap se comporta
+    $(0,1,0)$ con MAE $3.023$~s: en primera diferencia el gap se comporta
     como paseo aleatorio.
-  \item Las exógenas empeoran el resultado (ARIMAX $+6.5\%$ de MAE) y el GBR
-    se descontrola fuera de muestra (MASE $1.56$): con 35 vueltas de
+  \item Las exógenas empeoran el resultado (ARIMAX $+3.7\%$ de MAE) y el GBR
+    se descontrola fuera de muestra (MASE $2.62$): con 34 vueltas de
     entrenamiento, más complejidad no gana.
   \item Los residuos del ganador son ruido blanco pero no normales: el
     error se concentra en colas, no en la media.
