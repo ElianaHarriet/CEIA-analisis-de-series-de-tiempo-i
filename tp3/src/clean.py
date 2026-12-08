@@ -8,8 +8,9 @@ Autor: Elina Harriet a2217
 Las dos series limpias se detectan a partir de los datos (no se asumen):
   - clean_stint : tramo final de persecución (después de la última parada,
                   bandera verde, sin pits, vueltas consecutivas).
-  - race_green  : carrera completa después de cualquier Safety Car inicial
-                  (con pit_dummy en vez de borrar vueltas de pit).
+  - race_green  : carrera en pista verde: después del Safety Car inicial y
+                  sin vueltas con neutralización posteriores (amarilla/SC);
+                  las vueltas de pit se marcan con pit_dummy, no se borran.
 """
 
 from pathlib import Path
@@ -67,7 +68,8 @@ def detect_clean_stint(df):
 
 
 def detect_race_green(df):
-    """Carrera después de cualquier Safety Car inicial. Devuelve (DataFrame, exclusiones)."""
+    """Carrera en pista verde: tras el SC inicial y sin neutralizaciones
+    posteriores (TrackStatus ≠ 1). Devuelve (DataFrame, exclusiones)."""
     neutral_laps = set(df.loc[df['neutralizacion'] == 1, 'LapNumber'])
     sc_laps = df.loc[df['status_code'].str.contains('4', na=False), 'LapNumber']
 
@@ -85,10 +87,15 @@ def detect_race_green(df):
         start = block_end + 1
         excluded = start - int(df['LapNumber'].min())
 
-    green = df[df['LapNumber'] >= start].copy()
+    # además del bloque inicial del SC, se excluyen las vueltas con
+    # neutralización posteriores (bandera amarilla / SC): TrackStatus ≠ 1
+    in_range = df['LapNumber'] >= start
+    neutral_post = int((in_range & (df['neutralizacion'] == 1)).sum())
+    green = df[in_range & (df['neutralizacion'] == 0)].copy()
     # en vez de borrar las vueltas de pit, se marcan con pit_dummy
     green['pit_dummy'] = ((green['pit_leader'] == 1) | (green['pit_chaser'] == 1)).astype(int)
-    return green.reset_index(drop=True), {'start_lap': start, 'excluded': excluded}
+    return green.reset_index(drop=True), {'start_lap': start, 'excluded': excluded,
+                                          'neutral_post': neutral_post}
 
 
 def save_series(stint, green):
@@ -219,7 +226,8 @@ def print_summary(df, stint, green, stint_info, green_info, title=''):
           f'neutralización={stint_info["neutralizacion"]}, '
           f'pit={stint_info["pit"]}, '
           f'no consecutiva={stint_info["no_consecutiva"]}')
-    print(f'  race_green: neutralización inicial (SC)={green_info["excluded"]}')
+    print(f'  race_green: neutralización inicial (SC)={green_info["excluded"]}, '
+          f'neutralización posterior={green_info["neutral_post"]}')
 
     print('\nValores nulos:')
     any_null = False
