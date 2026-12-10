@@ -2,7 +2,7 @@
 
 UBA – LSE – Especialización en IA
 Materia: Análisis de Series de Tiempo (Docente: Camilo Argoty)
-Autor: Elina Harriet a2217
+Autor: Eliana Harriet, a2217
 
 Trabajo final: pronóstico vuelta a vuelta de la diferencia de tiempo entre
 Hamilton y Verstappen en el GP de Baréin 2021 (datos FastF1).

@@ -3,7 +3,7 @@ eda.py: TP3, análisis exploratorio y estacionariedad del gap HAM vs VER.
 
 UBA – LSE – Especialización en IA
 Materia: Análisis de Series de Tiempo (Docente: Camilo Argoty)
-Autor: Elina Harriet a2217
+Autor: Eliana Harriet, a2217
 
 Solo EDA: sin modelos. Lee los CSV de data/ (sin FastF1 ni internet).
 Genera las figuras en outputs/figures/ y el informe outputs/eda_results.md.

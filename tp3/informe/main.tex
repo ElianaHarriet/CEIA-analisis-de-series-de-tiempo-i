@@ -119,6 +119,8 @@
 
   {\color{ubaazul}\LARGE\bfseries Análisis de Series de Tiempo}\\[1.4cm]
 
+  {\color{ubaazul}\large\bfseries Trabajo final}\\[0.5cm]
+
   {\Large\bfseries Tercer Trabajo Práctico: pronóstico del gap HAM--VER en el GP de Baréin 2021}\\[0.5cm]
 
   {\color{ubaazul}\rule{0.55\textwidth}{0.7pt}}
@@ -164,23 +166,37 @@ La fuente es la librería \texttt{fastf1}, que expone las vueltas
 (\texttt{session.weather\_data}) de la carrera. De cada vuelta se calculó el
 gap como el tiempo en que el perseguidor (CHASER) cruza la meta
 menos el del líder (LEADER), con valor positivo cuando el perseguidor va
-detrás. El diccionario
-completo está en \texttt{outputs/data\_dictionary.md} y resume las 14
-variables principales:
+detrás. La Tabla \ref{tab:attrs} resume las 14 variables del dataset con su
+tipo, su unidad y su origen. El archivo \texttt{outputs/data\_dictionary.md},
+con la descripción completa de cada una, queda como complemento.
 
-\begin{itemize}
-  \item \textbf{Gap y estado:} \texttt{gap\_s} (segundos),
-    \texttt{status\_code} (1 = verde, 4 = safety car, etc.),
-    \texttt{neutralizacion}, \texttt{overtake\_flag}.
-  \item \textbf{Exógenas de carrera:} \texttt{delta\_tyre\_life} (vida de
-    goma del líder menos la del perseguidor, en vueltas),
-    \texttt{track\_temp} (°C), \texttt{compound\_leader/chaser},
-    \texttt{pit\_leader/chaser}.
-  \item \textbf{Indicadores construidos:} \texttt{aero\_dirty\_lag1} (1 si
-    aire sucio la vuelta anterior, $|$gap$| < 1.5$ s), \texttt{drs\_lag1} (1
-    si en rango de DRS, $|$gap$| < 1.0$ s) y \texttt{pit\_dummy} (1 en la
-    vuelta de parada de cualquiera de los dos).
-\end{itemize}
+\begin{table}[H]
+\centering
+\caption{Variables del diccionario de datos.}
+\label{tab:attrs}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lllp{6.6cm}}
+\toprule
+variable & tipo & unidad & origen \\
+\midrule
+\texttt{LapNumber}        & int   & vuelta          & FastF1 laps \\
+\texttt{gap\_s}           & float & segundos        & cálculo (Time(chaser) menos Time(leader)) \\
+\texttt{delta\_tyre\_life} & float & vueltas de goma & cálculo (TyreLife leader $-$ chaser) \\
+\texttt{compound\_leader} & cat   & sin unidad      & FastF1 Compound \\
+\texttt{compound\_chaser} & cat   & sin unidad      & FastF1 Compound \\
+\texttt{track\_temp}      & float & °C              & FastF1 weather (merge\_asof por Time) \\
+\texttt{pit\_leader}      & 0/1   & sin unidad      & FastF1 PitInTime/PitOutTime \\
+\texttt{pit\_chaser}      & 0/1   & sin unidad      & FastF1 PitInTime/PitOutTime \\
+\texttt{status\_code}     & str   & código          & FastF1 TrackStatus \\
+\texttt{neutralizacion}   & 0/1   & sin unidad      & cálculo (status\_code != 1) \\
+\texttt{aero\_dirty\_lag1} & float & 0/1            & cálculo ($|$gap$|$ de la vuelta anterior $< 1.5$) \\
+\texttt{drs\_lag1}        & float & 0/1             & cálculo ($|$gap$|$ de la vuelta anterior $< 1.0$) \\
+\texttt{overtake\_flag}   & 0/1   & sin unidad      & cálculo (cambio de signo de gap\_s) \\
+\texttt{pit\_dummy}       & 0/1   & sin unidad      & cálculo (pit\_leader o pit\_chaser) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 Nota de limitación: \texttt{aero\_dirty\_lag1} y \texttt{drs\_lag1} se
 calculan con la magnitud $|$gap$|$, sin signo, de modo que también se activan
@@ -289,9 +305,10 @@ Para \texttt{race\_green}, en nivel al menos un test falla y en primera
 diferencia ambos la dan estacionaria: se adopta $d = 1$. En
 \texttt{clean\_stint} los tests son mixtos (solo 11 observaciones), lo que
 confirma que no es apta para modelar. La lectura de ACF/PACF
-en primera diferencia muestra rezagos significativos solo en el rezago 0,
-es decir, candidatos $(p,q) = (0,0)$: otra señal de que la diferencia se
-parece a ruido blanco.
+en primera diferencia muestra que ningún rezago $k \geq 1$ supera las bandas
+de confianza del 95\%, lo que es compatible con ruido blanco. En $k = 0$ la
+autocorrelación vale 1 por definición. Quedan como candidatos
+$(p,q) = (0,0)$.
 
 \subsection{Correlaciones con las exógenas}
 
@@ -343,7 +360,9 @@ estructura de autocorrelación (\ref{fig:acf}).
   \hfill
   \begin{subfigure}[t]{0.49\textwidth}
     \includegraphics[width=\textwidth]{../outputs/figures/fig3_acf_pacf.png}
-    \caption{ACF y PACF en 1.\,diferencia: solo el rezago 0 es significativo.}
+    \caption{ACF y PACF en 1.\,diferencia: ningún rezago $k \geq 1$ supera
+    las bandas de confianza del 95\% (en $k = 0$ la autocorrelación vale 1
+    por definición).}
     \label{fig:acf}
   \end{subfigure}
   \caption{Exploratorio de las exógenas y de la estructura de
@@ -380,7 +399,8 @@ adelantamiento.
   \item \textbf{ARIMA:} ocho combinaciones: $(p,q) \in \{0,1\} \times
     \{0,1\}$ con $d=1$ fijado por los tests, con y sin deriva, elegida por
     AIC sobre el entrenamiento.
-  \item \textbf{ARIMAX:} el ARIMA ganador más las cinco exógenas
+  \item \textbf{ARIMAX:} el ARIMA ganador más las cinco exógenas.
+    Exógenas:
     (\texttt{delta\_tyre\_life}, \texttt{aero\_dirty\_lag1},
     \texttt{drs\_lag1}, \texttt{track\_temp}, \texttt{pit\_dummy}).
   \item \textbf{GBR:} \texttt{GradientBoostingRegressor}
@@ -423,7 +443,7 @@ de \texttt{outputs/} byte a byte idénticos.
 \caption{Grilla ARIMA evaluada sobre el entrenamiento (orden elegido por AIC).}
 \label{tab:grid}
 \small
-\begin{tabular}{ccclrr}
+\begin{tabular}{rrrlrr}
 \toprule
 $p$ & $d$ & $q$ & tendencia & AIC & BIC \\
 \midrule
@@ -473,7 +493,7 @@ como corresponde a la
 equivalencia entre $(0,1,0)$ y el paseo aleatorio. A $h = 1$ el MAE es $\approx
 1.77$~s y a $h = 5$ $\approx 3.02$~s: con ``el valor actual'' el error casi
 se duplica al mirar cinco vueltas adelante. El GBR es el peor con diferencia
-(MASE $> 1$ a $h = 5$): su RMSE de 11~s a $h = 5$ es más del doble que el
+($\text{MASE} > 1$ a $h = 5$): su RMSE de 11~s a $h = 5$ es más del doble que el
 del naive. La figura \ref{fig:modelo} reúne el ajuste in-sample
 (\ref{fig:ajuste}) y los pronósticos (\ref{fig:pron}).
 
@@ -522,7 +542,7 @@ aprende sobre todo inercia interna, no condiciones de carrera.
 
 \begin{table}[H]
 \centering
-\caption{Diagnóstico de residuos de entrenamiento (un paso) del modelo ganador a $h = 5$.}
+\caption{Diagnóstico de residuos in-sample (un paso) del modelo ganador naive.}
 \label{tab:resid}
 \small
 \begin{tabular}{lrrl}
@@ -541,9 +561,12 @@ Los residuos no presentan autocorrelación en los rezagos evaluados
 pero no son normales
 (Jarque--Bera rechaza fuertemente), por lo que los intervalos de confianza
 al 95 \% son aproximados. Los errores grandes se concentran en las vueltas de
-\emph{pit}: las vueltas 14, 18, 29 y 40, las de mayor residuo, coinciden con
-las filas \texttt{pit\_dummy = 1}, justo donde el modelo no puede anticipar
-la parada. La figura \ref{fig:resid} muestra el diagnóstico completo.
+\emph{pit}: las vueltas 14, 18 y 29 son los tres únicos picos destacados
+(residuos de $+20.27$, $-19.91$ y $-18.13$~s; el siguiente pico es de
+$4.05$~s) y coinciden con las filas \texttt{pit\_dummy = 1}, justo donde el
+modelo no puede anticipar la parada. La vuelta 40, la otra parada de VER,
+pertenece al conjunto de evaluación y por eso no aparece en esa figura. La
+figura \ref{fig:resid} muestra el diagnóstico completo.
 
 \begin{figure}[htbp]
   \centering
@@ -602,7 +625,8 @@ el siguiente paso.
 \subsection{Cómo reproducir todo}
 
 Con \texttt{uv sync} (o \texttt{pip install -r requirements.txt}) se
-instalan las dependencias. \texttt{./tp3/run\_all.sh} ejecuta los tres
+instalan las dependencias.\newline
+\texttt{./tp3/run\_all.sh} ejecuta los tres
 notebooks en orden (extracción/limpieza, EDA, modelos) con
 \texttt{PYTHONHASHSEED=42} y \texttt{MPLBACKEND=Agg}, regenerando los diez
 archivos de \texttt{outputs/} de forma determinística. Este informe se

@@ -3,7 +3,7 @@ extract.py: TP3, extracción de datos FastF1 y construcción del frame por vuelt
 
 UBA – LSE – Especialización en IA
 Materia: Análisis de Series de Tiempo (Docente: Camilo Argoty)
-Autor: Elina Harriet a2217
+Autor: Eliana Harriet, a2217
 
 Solo extracción y limpieza: sin modelos ni gráficos.
 La descarga usa caché local en tp3/cache_fastf1/ (nunca se abre a mano).

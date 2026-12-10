@@ -3,7 +3,7 @@ clean.py: TP3, series limpias, diccionario de datos y resumen de consola.
 
 UBA – LSE – Especialización en IA
 Materia: Análisis de Series de Tiempo (Docente: Camilo Argoty)
-Autor: Elina Harriet a2217
+Autor: Eliana Harriet, a2217
 
 Las dos series limpias se detectan a partir de los datos (no se asumen):
   - clean_stint : tramo final de persecución (después de la última parada,

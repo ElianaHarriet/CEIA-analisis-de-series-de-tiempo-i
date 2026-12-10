@@ -3,7 +3,7 @@ models.py: TP3, modelos, evaluación walk-forward y residuos del gap HAM vs VER.
 
 UBA – LSE – Especialización en IA
 Materia: Análisis de Series de Tiempo (Docente: Camilo Argoty)
-Autor: Elina Harriet a2217
+Autor: Eliana Harriet, a2217
 
 Solo lectura de CSV de data/ (sin FastF1 ni internet).
 Modelos: Naive, ARIMA, ARIMAX y GradientBoostingRegressor (scikit-learn).
