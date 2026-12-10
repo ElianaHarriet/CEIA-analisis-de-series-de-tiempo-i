@@ -1,5 +1,5 @@
 %% main.tex, Tercer Trabajo Práctico: Análisis de Series de Tiempo (CEIA - FIUBA)
-%% Compilar con: latexmk -pdf main.tex  (desde tp3/)
+%% Compilar con: latexmk -pdf main.tex  (desde tp3/informe/)
 \documentclass[11pt,a4paper]{article}
 
 % ---------------------------------------------------------------------------
@@ -72,7 +72,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\color{ubagris}Análisis de Series de Tiempo}
-\fancyhead[R]{\small\color{ubagris}Eliana Harriet \,·\, a2217}
+\fancyhead[R]{\small\color{ubagris}Eliana Harriet, a2217}
 \fancyfoot[C]{\small\color{ubagris}\thepage\ de \pageref{LastPage}}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{ubagris!50}\leaders\hrule height \headrulewidth\hfill}}
@@ -163,7 +163,8 @@ La fuente es la librería \texttt{fastf1}, que expone las vueltas
 (\texttt{session.laps}) y el clima de la pista
 (\texttt{session.weather\_data}) de la carrera. De cada vuelta se calculó el
 gap como el tiempo en que el perseguidor (CHASER) cruza la meta
-menos el del líder (LEADER), positivo cuando el perseguidor va detrás. El diccionario
+menos el del líder (LEADER), con valor positivo cuando el perseguidor va
+detrás. El diccionario
 completo está en \texttt{outputs/data\_dictionary.md} y resume las 14
 variables principales:
 
@@ -284,7 +285,7 @@ clean\_stint & 1.\,dif & KPSS & $0.3384$  & $0.1000$ & es estacionaria \\
 \end{table}
 
 Para \texttt{race\_green}, en nivel al menos un test falla y en primera
-diferencia ambos la dan estacionaria: se adopta $\boldsymbol{d = 1}$. En
+diferencia ambos la dan estacionaria: se adopta $d = 1$. En
 \texttt{clean\_stint} los tests son mixtos (solo 11 observaciones), lo que
 confirma que no es apta para modelar. La lectura de ACF/PACF
 en primera diferencia muestra rezagos significativos solo en el rezago 0,
@@ -311,9 +312,9 @@ exógena & $\Corr(\texttt{gap}, x)$ & $\Corr(\Delta\texttt{gap}, x)$ \\
 \end{table}
 
 \texttt{delta\_tyre\_life} correla $0.91$ con el gap en nivel, pero solo
-$0.17$ con la diferencia: correlación de nivel = tendencia compartida, no
+$0.17$ con la diferencia: la correlación de nivel es tendencia compartida, no
 necesariamente capacidad de pronóstico. Las exógenas ``duras'' (DRS, aire
-sucio) correlan apenas con el nivel y moderadamente negativamente con la
+sucio) correlan apenas con el nivel y de forma negativa con la
 diferencia: con DRS o aire sucio el gap tiende a cerrarse un poco.
 
 La figura \ref{fig:serie} muestra la serie completa con las exclusiones de
@@ -355,7 +356,7 @@ autocorrelación.
 \paragraph{Procedencia de los métodos.} De la clase: ADF/KPSS, ACF/PACF,
 AIC/BIC, ARIMA, Ljung--Box/Jarque--Bera, MAE/RMSE y validación por ventana
 expandida. Como extensión propia (consigna 1b/1c) se agregan: el naive como
-línea base, el walk-forward (equivalente a ventana expandida), gradient
+línea base, el walk-forward (equivalente a ventana creciente), gradient
 boosting, MASE, \texttt{pit\_dummy}, la tendencia ``deriva'' y el protocolo
 combinado ADF+KPSS.
 
@@ -438,7 +439,7 @@ $p$ & $d$ & $q$ & tendencia & AIC & BIC \\
 \end{table}
 
 El ganador es $\text{ARIMA}(0,1,0)$ sin deriva (AIC $= 214.17$), que
-equivale exactamente al naive: un paseo aleatorio. Es decir, ni el
+equivale exactamente al naive: un paseo aleatorio, así que ni el
 ARIMA ni las exógenas superan a la línea base.
 
 \subsection{Pronóstico walk-forward}
@@ -466,19 +467,17 @@ GBR    & 5 & 6.9919 & 11.2632 & 2.6210 \\
 \end{table}
 
 Naive y ARIMA coinciden en todas las filas, como corresponde a la
-equivalencia $(0,1,0)$ = paseo aleatorio. A $h = 1$ el MAE es $\approx
+equivalencia entre $(0,1,0)$ y el paseo aleatorio. A $h = 1$ el MAE es $\approx
 1.77$~s y a $h = 5$ $\approx 3.02$~s: con ``el valor actual'' el error casi
 se duplica al mirar cinco vueltas adelante. El GBR es el peor con diferencia
 (MASE $> 1$ a $h = 5$): su RMSE de 11~s a $h = 5$ es más del doble que el
-del naive. La figura \ref{fig:pron} muestra los pronósticos. El ARIMA y el
-naive se superponen exactamente.
+del naive. La figura \ref{fig:pron} muestra los pronósticos.
 
 \paragraph{Sensibilidad a la vuelta 40.} Los valores absolutos de la tabla
 dependen de la vuelta 40 (la parada de VER): excluyéndola del cálculo, el
 MAE del naive baja de $1.77$ a $0.57$~s a $h = 1$ y de $3.02$ a $2.74$~s a
 $h = 5$, y el orden de los modelos no cambia (ARIMAX $0.90$/$2.85$ y GBR
-$1.37$/$6.82$). El ranking se mantiene de cualquier forma. Los valores absolutos
-representan una muestra que incluye una parada.
+$1.37$/$6.82$). La muestra incluye una parada, y eso explica la diferencia.
 
 \begin{figure}[htbp]
   \centering
@@ -531,10 +530,10 @@ Jarque--Bera           & 67.7201 & 0.0000 & residuos no normales \\
 Los residuos no presentan autocorrelación en los rezagos evaluados
 (Ljung--Box no rechaza a rezago 5 ni a rezago 10), pero no son normales
 (Jarque--Bera rechaza fuertemente), por lo que los intervalos de confianza
-al 95 \% son aproximados: los errores grandes se concentran en las vueltas de \emph{pit}
-(las vueltas 14, 18, 29 y 40, las de mayor residuo, coinciden con las filas
-\texttt{pit\_dummy = 1}), justamente donde el modelo no puede anticipar la
-parada. La figura \ref{fig:resid} muestra el diagnóstico completo.
+al 95 \% son aproximados. Los errores grandes se concentran en las vueltas de
+\emph{pit}: las vueltas 14, 18, 29 y 40, las de mayor residuo, coinciden con
+las filas \texttt{pit\_dummy = 1}, justo donde el modelo no puede anticipar
+la parada. La figura \ref{fig:resid} muestra el diagnóstico completo.
 
 \begin{figure}[htbp]
   \centering
@@ -546,10 +545,10 @@ parada. La figura \ref{fig:resid} muestra el diagnóstico completo.
 
 \subsection{Series simuladas (consigna 2c)}
 
-Para ver qué proceso describe el modelo ajustado, la figura
-\ref{fig:simulados} muestra tres trayectorias simuladas por el ARIMA ganador
-y tres por el ARIMAX, arrancadas en el inicio de la muestra (primer valor
-real de la serie) y con semilla fija. El ARIMA genera paseos aleatorios: las
+La figura \ref{fig:simulados} muestra qué proceso describe el modelo
+ajustado. Son tres trayectorias simuladas por el ARIMA ganador y tres por el
+ARIMAX, arrancadas en el inicio de la muestra (primer valor real de la
+serie) y con semilla fija. El ARIMA genera paseos aleatorios: las
 trayectorias derivan libremente y solo acumulan la varianza de choques
 independientes. El ARIMAX, en cambio, reproduce los saltos de la serie real
 (las vueltas de pit), porque en esta figura se le entregan las exógenas
@@ -580,9 +579,9 @@ solo añaden ruido a la estimación.
 
 La respuesta es entonces negativa pero informativa: las exógenas no
 aportan para el pronóstico de mediano plazo. Esto no significa que la
-carrera sea azarosa, ya que el gap responde a pit stops y DRS. Lo que
-ocurre es que, una vez que el gap se diferencia ($d=1$), lo que queda es
-esencialmente ruido impredecible a cinco vueltas. Las correlaciones de nivel
+carrera sea azarosa, ya que el gap responde a pit stops y DRS. Una vez
+diferenciado el gap ($d=1$), lo que queda es esencialmente ruido
+impredecible a cinco vueltas. Las correlaciones de nivel
 tan altas (0.91 con la vida de goma) son, de nuevo, correlación de tendencia
 compartida: sirven para \emph{describir} la carrera, no para \emph{predecir}
 el siguiente paso.
@@ -597,8 +596,8 @@ instalan las dependencias. \texttt{./tp3/run\_all.sh} ejecuta los tres
 notebooks en orden (extracción/limpieza, EDA, modelos) con
 \texttt{PYTHONHASHSEED=42} y \texttt{MPLBACKEND=Agg}, regenerando los diez
 archivos de \texttt{outputs/} de forma determinística. Este informe se
-compila con \texttt{latexmk -pdf informe/main.tex} desde \texttt{tp3/}. La
-entrega está en \texttt{tp3/}: tres notebooks que son lo que se corre, con
+compila con \texttt{latexmk -pdf main.tex} desde \texttt{tp3/informe/}. La
+entrega está en \texttt{tp3/}: tres notebooks, la parte que se ejecuta, con
 la lógica importada desde \texttt{src/} (\texttt{extract.py},
 \texttt{clean.py}, \texttt{eda.py}, \texttt{models.py}).
 
@@ -613,9 +612,9 @@ la lógica importada desde \texttt{src/} (\texttt{extract.py},
     entrenamiento, más complejidad no gana.
   \item Los residuos del ganador son ruido blanco pero no normales: el
     error se concentra en colas, no en la media.
-  \item La lección metodológica clásica se confirma acá: un modelo simple
-    bien validado le gana a uno complejo mal estimado, y la validación
-    walk-forward es lo que permite verlo sin autoengañarse.
+  \item La lección metodológica clásica se confirma en este trabajo: un
+    modelo simple bien validado le gana a uno complejo mal estimado, y la
+    validación walk-forward permite medirlo fuera de muestra.
 \end{enumerate}
 
 \end{document}

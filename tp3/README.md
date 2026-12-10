@@ -42,10 +42,10 @@ Requisitos: Python 3.13 + `uv`. Sin internet: la etapa 01 lee
 ## Informe
 
 El informe (`informe/main.tex`, 9 pp.) no entra en `run_all.sh`. Se
-compila aparte, desde `tp3/`:
+compila aparte, desde `tp3/informe/`:
 
 ```bash
-latexmk -pdf informe/main.tex   # genera informe/main.pdf
+latexmk -pdf main.tex   # genera informe/main.pdf
 ```
 
 Requiere una distribución LaTeX con `babel` español, `tcolorbox` y
