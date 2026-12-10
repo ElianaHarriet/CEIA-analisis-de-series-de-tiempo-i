@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # run_all.sh: TP3, regenera outputs/ completo de forma determinista.
+# Autor: Eliana Harriet (a2217)
 # Corre los 3 notebooks en orden (extracción, EDA, modelos).
 # Uso: ./run_all.sh   (desde tp3/, o desde la raíz del repo)
 set -euo pipefail

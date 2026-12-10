@@ -1,4 +1,5 @@
 # Diccionario de datos: TP3 GP de Baréin 2021 (HAM vs VER)
+Autor: Eliana Harriet (a2217)
 
 Fuentes: FastF1 (`session.laps` y `session.weather_data`) y cálculos propios.
 Archivos: `data/full_race.csv` (todas las vueltas), `data/clean_stint.csv`, `data/race_green.csv`.

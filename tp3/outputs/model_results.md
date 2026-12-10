@@ -1,4 +1,5 @@
 # Modelos: Gap HAM vs VER, GP de Baréin 2021
+Autor: Eliana Harriet (a2217)
 
 ## Serie y división
 

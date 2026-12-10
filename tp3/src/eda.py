@@ -66,12 +66,12 @@ def plot_full_race(full, stint, out_path=None):
     for lap in pits:
         ax.axvspan(lap - 0.5, lap + 0.5, color='orange', alpha=0.35, label='vuelta de pit' if lap == pits.iloc[0] else None)
 
-    # neutralización (Safety Car / amarilla) en amarillo
+    # neutralización (safety car, safety car virtual o amarilla) en amarillo
     neut = full.loc[full['neutralizacion'] == 1, 'LapNumber']
     for lap in neut:
-        ax.axvspan(lap - 0.5, lap + 0.5, color='yellow', alpha=0.30, label='neutralización (SC)' if lap == neut.iloc[0] else None)
+        ax.axvspan(lap - 0.5, lap + 0.5, color='yellow', alpha=0.30, label='neutralización' if lap == neut.iloc[0] else None)
 
-    ax.plot(full['LapNumber'], full['gap_s'], color='black', lw=1.2, label='gap_s (HAM − VER)')
+    ax.plot(full['LapNumber'], full['gap_s'], color='black', lw=1.2, label='gap_s (VER − HAM)')
     ax.axhline(1.0, color='tab:blue', ls='--', lw=1, label='1,0 s (rango DRS)')
     ax.axhline(1.5, color='tab:red', ls='--', lw=1, label='1,5 s (aire sucio)')
 
@@ -310,6 +310,7 @@ def write_eda_results(main, main_name, motivo, test_rows, d, d_just, combos,
 
     lines = [
         '# EDA: Gap HAM vs VER, GP de Baréin 2021',
+        'Autor: Eliana Harriet (a2217)',
         '',
         '## Serie elegida',
         '',

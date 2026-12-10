@@ -201,12 +201,13 @@ con neutralizaciones y paradas. Las dificultades principales fueron:
 
 \begin{enumerate}
   \item \textbf{Safety Car inicial.} Las vueltas 1 a 5 tuvieron código de
-    pista 124, 4, 41, 126 y 671: la carrera arrancó bajo bandera de seguridad
-    y amarilla. Esas 5 vueltas se excluyeron de la serie \texttt{race\_green}
+    pista 124, 4, 41, 126 y 671: la carrera arrancó con safety car hasta la
+    vuelta 3 y siguió con safety car virtual en las vueltas 4 y 5. Esas 5
+    vueltas se excluyeron de la serie \texttt{race\_green}
     (que arranca en la vuelta 6), porque el gap ahí refleja la
     neutralización, no la velocidad relativa real.
   \item \textbf{Neutralización tardía.} Las vueltas 44 y 45 (códigos 12 y
-    21) también neutralizaron la pista dentro del tramo final: quedan
+    21) tuvieron bandera amarilla dentro del tramo final: quedan
     excluidas de \texttt{race\_green} (que pasa de 51 a 49 vueltas), igual
     que el bloque inicial.
   \item \textbf{Paradas en boxes.} Hubo cuatro: HAM (vueltas 13--14,
@@ -236,7 +237,7 @@ cambio de signo (VER nunca adelantó a HAM en el tramo medido).
 modelar. Se usa como zoom de la persecución final. La serie principal es
 \texttt{race\_green}: $N = 49$ vueltas (6 $\to$ 56, sin las vueltas
 44--45). Estadísticas
-descriptivas de la serie principal:
+descriptivas de la serie principal (Tabla \ref{tab:desc}):
 
 \begin{table}[H]
 \centering
@@ -261,7 +262,7 @@ segundos cuando un piloto pita.
 \subsection{Estacionariedad}
 
 Se aplicaron ADF (H0: raíz unitaria) y KPSS (H0: estacionaria) en nivel y
-en primera diferencia, al 5\%:
+en primera diferencia, al 5\% (Tabla \ref{tab:adf}):
 
 \begin{table}[H]
 \centering
@@ -311,15 +312,15 @@ exógena & $\Corr(\texttt{gap}, x)$ & $\Corr(\Delta\texttt{gap}, x)$ \\
 \end{tabular}
 \end{table}
 
-\texttt{delta\_tyre\_life} correla $0.91$ con el gap en nivel, pero solo
+\texttt{delta\_tyre\_life} (Tabla \ref{tab:corr}) correla $0.91$ con el gap en nivel, pero solo
 $0.17$ con la diferencia: la correlación de nivel es tendencia compartida, no
 necesariamente capacidad de pronóstico. Las exógenas ``duras'' (DRS, aire
 sucio) correlan apenas con el nivel y de forma negativa con la
 diferencia: con DRS o aire sucio el gap tiende a cerrarse un poco.
 
 La figura \ref{fig:serie} muestra la serie completa con las exclusiones de
-la limpieza. La \ref{fig:explor} reúne las exógenas y la estructura de
-autocorrelación.
+la limpieza. La \ref{fig:explor} reúne las exógenas (\ref{fig:exog}) y la
+estructura de autocorrelación (\ref{fig:acf}).
 
 \begin{figure}[htbp]
   \centering
@@ -438,7 +439,8 @@ $p$ & $d$ & $q$ & tendencia & AIC & BIC \\
 \end{tabular}
 \end{table}
 
-El ganador es $\text{ARIMA}(0,1,0)$ sin deriva (AIC $= 214.17$), que
+El ganador de la grilla (Tabla \ref{tab:grid}) es
+$\text{ARIMA}(0,1,0)$ sin deriva (AIC $= 214.17$), que
 equivale exactamente al naive: un paseo aleatorio, así que ni el
 ARIMA ni las exógenas superan a la línea base.
 
@@ -466,12 +468,14 @@ GBR    & 5 & 6.9919 & 11.2632 & 2.6210 \\
 \end{tabular}
 \end{table}
 
-Naive y ARIMA coinciden en todas las filas, como corresponde a la
+Naive y ARIMA coinciden en todas las filas de la Tabla \ref{tab:metrics},
+como corresponde a la
 equivalencia entre $(0,1,0)$ y el paseo aleatorio. A $h = 1$ el MAE es $\approx
 1.77$~s y a $h = 5$ $\approx 3.02$~s: con ``el valor actual'' el error casi
 se duplica al mirar cinco vueltas adelante. El GBR es el peor con diferencia
 (MASE $> 1$ a $h = 5$): su RMSE de 11~s a $h = 5$ es más del doble que el
-del naive. La figura \ref{fig:pron} muestra los pronósticos.
+del naive. La figura \ref{fig:modelo} reúne el ajuste in-sample
+(\ref{fig:ajuste}) y los pronósticos (\ref{fig:pron}).
 
 \paragraph{Sensibilidad a la vuelta 40.} Los valores absolutos de la tabla
 dependen de la vuelta 40 (la parada de VER): excluyéndola del cálculo, el
@@ -503,7 +507,12 @@ $1.37$/$6.82$). La muestra incluye una parada, y eso explica la diferencia.
 En el ARIMAX, solo \texttt{delta\_tyre\_life} ($1.09$, $p < 0.001$) es
 significativo. El resto no (\texttt{aero\_dirty\_lag1} $p > 0.99$,
 \texttt{drs\_lag1} $p > 0.99$, \texttt{track\_temp} $p = 0.97$,
-\texttt{pit\_dummy} $p = 0.58$). En el GBR las variables más importantes
+\texttt{pit\_dummy} $p = 0.58$). El signo positivo de
+\texttt{delta\_tyre\_life} es contraintuitivo frente a la física: gomas más
+nuevas en el perseguidor deberían hacer cerrar el gap, no aumentarlo. Lo que
+refleja es el co-movimiento con las paradas (en la vuelta 18 el pit de VER y
+el salto del gap ocurren juntos), no una relación de pace. En el GBR las
+variables más importantes
 son rezagos de la propia diferencia (\texttt{diff\_lag1} $0.42$,
 \texttt{diff\_lag3} $0.15$, \texttt{diff\_lag2} $0.11$) y
 \texttt{pit\_dummy} ($0.15$): el modelo
@@ -528,7 +537,8 @@ Jarque--Bera           & 67.7201 & 0.0000 & residuos no normales \\
 \end{table}
 
 Los residuos no presentan autocorrelación en los rezagos evaluados
-(Ljung--Box no rechaza a rezago 5 ni a rezago 10), pero no son normales
+(Tabla \ref{tab:resid}: Ljung--Box no rechaza a rezago 5 ni a rezago 10),
+pero no son normales
 (Jarque--Bera rechaza fuertemente), por lo que los intervalos de confianza
 al 95 \% son aproximados. Los errores grandes se concentran en las vueltas de
 \emph{pit}: las vueltas 14, 18, 29 y 40, las de mayor residuo, coinciden con
