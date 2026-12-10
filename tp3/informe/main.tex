@@ -140,10 +140,11 @@
 % ===========================================================================
 \section{Introducción}
 
-En la primera vuelta del GP de Baréin 2021, Lewis Hamilton (HAM) y Max
+Desde la primera vuelta del GP de Baréin 2021, Lewis Hamilton (HAM) y Max
 Verstappen (VER) protagonizaron una persecución de toda la carrera: VER
-presionó a HAM vuelta tras vuelta hasta intentar el adelantamiento decisivo
-en la última vuelta. Este trabajo toma esa historia y la convierte en un
+presionó a HAM vuelta tras vuelta e intentó el adelantamiento decisivo en la
+vuelta 52, fuera de pista, y terminó devolviendo la posición. Este trabajo
+toma esa historia y la convierte en un
 problema de pronóstico de series de tiempo: \textbf{¿se puede predecir el
 gap entre ambos pilotos, y aportan las condiciones de carrera (neumáticos,
 DRS, aire sucio, temperatura de pista) información útil para hacerlo?}
@@ -371,12 +372,16 @@ adelantamiento.
 \end{enumerate}
 
 Para evitar fugas de información (\emph{data leakage}), en el walk-forward
-las exógenas se toman \emph{pronosticadas}: el \texttt{pit\_dummy} se fija
-en 0 en el futuro (no se puede saber de antemano quién parará) y los rezagos
-se calculan con el estado disponible en el momento de la estimación.
-\texttt{track\_temp} además entra \emph{rezagada a $t-1$}: la temperatura
-se mide al final de la vuelta, así que no puede explicar el gap de esa misma
-vuelta.
+cada paso del horizonte usa exógenas construidas con la información disponible
+en el origen de pronóstico: \texttt{aero\_dirty\_lag1} y \texttt{drs\_lag1}
+se recalculan con el gap \emph{pronosticado} de la vuelta anterior (con el
+gap real solo en el primer paso, que sí se conoce); \texttt{delta\_tyre\_life}
+se proyecta con deriva 0 (cero paradas dentro del tramo);
+\texttt{track\_temp} se mantiene fija en su valor de origen; y
+\texttt{pit\_dummy} se fija en 0 en el futuro (no se puede saber de antemano
+quién parará). \texttt{track\_temp} además entra \emph{rezagada a $t-1$} en el
+modelo: la temperatura se mide al final de la vuelta, así que no puede
+explicar el gap de esa misma vuelta.
 
 \subsection{Métricas}
 
@@ -389,7 +394,7 @@ MAE por el error del naive en el entrenamiento; valores $< 1$ significan
 
 Todo el pipeline es reproducible: \texttt{SEED = 42} en los modelos,
 \texttt{PYTHONHASHSEED = 42} y backend \texttt{Agg} en
-\texttt{run\_all.sh}; dos corridas consecutivas producen los nueve archivos
+\texttt{run\_all.sh}; dos corridas consecutivas producen los diez archivos
 de \texttt{outputs/} byte a byte idénticos.
 
 % ===========================================================================
@@ -460,7 +465,8 @@ exactamente.
   \centering
   \begin{subfigure}[t]{0.49\textwidth}
     \includegraphics[width=\textwidth]{../outputs/figures/fig4_ajuste_in_sample.png}
-    \caption{Ajuste in-sample del ARIMA ganador (entrenamiento).}
+    \caption{Ajuste in-sample de los modelos (entrenamiento): ARIMA, ARIMAX y
+  GBR.}
     \label{fig:ajuste}
   \end{subfigure}
   \hfill
@@ -474,6 +480,7 @@ exactamente.
 \end{figure}
 
 \subsection{Exógenas: ¿aportan?}
+\label{sec:exogenas}
 
 En el ARIMAX, solo \texttt{delta\_tyre\_life} ($1.09$, $p < 0.001$) es
 significativo; el resto no (\texttt{aero\_dirty\_lag1} $p = 1.00$,
@@ -488,7 +495,7 @@ aprende sobre todo inercia interna, no condiciones de carrera.
 
 \begin{table}[H]
 \centering
-\caption{Diagnóstico de residuos del modelo ganador a $h = 5$.}
+\caption{Diagnóstico de residuos de entrenamiento (un paso) del modelo ganador a $h = 5$.}
 \label{tab:resid}
 \small
 \begin{tabular}{lrrl}
@@ -505,8 +512,10 @@ Jarque--Bera           & 67.7201 & 0.0000 & residuos no normales \\
 Los residuos son ruido blanco (Ljung--Box no rechaza en ningún rezago), lo
 que valida el ajuste, pero no son normales (Jarque--Bera rechaza
 fuertemente), por lo que los intervalos de confianza al 95 \% son
-aproximados: hay errores grandes puntuales, esperables en una carrera con
-adelantamientos. La figura \ref{fig:resid} muestra el diagnóstico completo.
+aproximados: los errores grandes se concentran en las vueltas de \emph{pit}
+(las vueltas 14, 18, 29 y 40, las de mayor residuo, coinciden con las filas
+\texttt{pit\_dummy = 1}), justamente donde el modelo no puede anticipar la
+parada. La figura \ref{fig:resid} muestra el diagnóstico completo.
 
 \begin{figure}[htbp]
   \centering
@@ -514,6 +523,28 @@ adelantamientos. La figura \ref{fig:resid} muestra el diagnóstico completo.
   \caption{Residuos del modelo ganador: serie temporal, histograma con curva
   normal, Q--Q y ACF con banda de confianza.}
   \label{fig:resid}
+\end{figure}
+
+\subsection{Series simuladas (consigna 2c)}
+
+Para ver qué proceso describe el modelo ajustado, la figura
+\ref{fig:simulados} muestra tres trayectorias simuladas por el ARIMA ganador
+y tres por el ARIMAX, arrancadas en el inicio de la muestra (primer valor
+real de la serie) y con semilla fija. El ARIMA genera paseos aleatorios: las
+trayectorias derivan libremente y solo acumulan la varianza de choques
+independientes. El ARIMAX, en cambio, reproduce los saltos de la serie real
+(las vueltas de pit), porque en esta figura se le entregan las exógenas
+\emph{reales} del entrenamiento. Eso es capacidad de \emph{ajuste en
+muestra}, no de pronóstico: en el walk-forward esas exógenas no se conocen y
+el ARIMAX empeora respecto de la línea base (ver
+sección~\ref{sec:exogenas}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../outputs/figures/fig7_simulados.png}
+  \caption{Series simuladas con el modelo ajustado: tres trayectorias cada uno
+  de ARIMA y ARIMAX, generadas desde el inicio de la muestra con semilla 42.}
+  \label{fig:simulados}
 \end{figure}
 
 % ===========================================================================
@@ -545,7 +576,7 @@ el siguiente paso.
 Con \texttt{uv sync} (o \texttt{pip install -r requirements.txt}) se
 instalan las dependencias; \texttt{./tp3/run\_all.sh} ejecuta los tres
 notebooks en orden (extracción/limpieza, EDA, modelos) con
-\texttt{PYTHONHASHSEED=42} y \texttt{MPLBACKEND=Agg}, regenerando los nueve
+\texttt{PYTHONHASHSEED=42} y \texttt{MPLBACKEND=Agg}, regenerando los diez
 archivos de \texttt{outputs/} de forma determinística; y este informe se
 compila con \texttt{latexmk -pdf informe/main.tex} desde \texttt{tp3/}. La
 entrega está en \texttt{tp3/}: tres notebooks que son lo que se corre, con
