@@ -16,4 +16,4 @@ uv run jupyter nbconvert --to notebook --execute --inplace 02_eda.ipynb
 # 3) Modelos, walk-forward y residuos
 uv run jupyter nbconvert --to notebook --execute --inplace 03_models.ipynb
 
-echo "OK: outputs/ regenerado (3 notebooks, 6 figuras, 3 .md)"
+echo "OK: outputs/ regenerado (3 notebooks, 7 figuras, 3 .md)"

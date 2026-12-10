@@ -478,6 +478,50 @@ def plot_residuals(resid, winner_name, out_path=None):
     return path
 
 
+def plot_simulated(train, res_arima, res_arimax, exog_cols, out_path=None, n_reps=3):
+    """fig7: series simuladas a partir de los modelos ajustados (consigna 2c).
+
+    Cada trayectoria arranca en el estado inicial filtrado del modelo
+    (``anchor='start'`` + ``initial_state``), o sea en el valor real de la
+    primera vuelta, y avanza con los choques del propio modelo: son series que
+    el modelo "podría" haber generado. Se usa un RNG sembrado con
+    ``SEED`` en cada ``simulate`` para que la figura sea reproducible.
+
+    En el ARIMAX las exógenas son las reales del entrenamiento: esta figura
+    ilustra el modelo ajustado, no un pronóstico futuro (ahí sí rige el
+    protocolo anti-fuga de ``_arimax_exog_builder``)."""
+    x = train['LapNumber'].values
+    y = train['gap_s'].values
+
+    def _sim(res, exog=None):
+        kw = dict(anchor='start', repetitions=n_reps,
+                  rng=np.random.default_rng(SEED),
+                  initial_state=np.asarray(res.filtered_state)[:, 0])
+        if exog is not None:
+            kw['exog'] = exog
+        return np.asarray(res.simulate(len(train), **kw))
+
+    sims = [('ARIMA', _sim(res_arima)),
+            ('ARIMAX', _sim(res_arimax, train[exog_cols].values))]
+
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.5), sharex=True, sharey=True)
+    for ax, (name, s) in zip(axes, sims):
+        ax.plot(x, y, color='black', lw=1.8, label='real')
+        for j in range(s.shape[1]):
+            ax.plot(x, s[:, j], lw=1.0, alpha=0.85, label=f'simulada {j + 1}')
+        ax.set_title(f'{name} — series simuladas desde el inicio de la muestra')
+        ax.set_xlabel('Vuelta')
+        ax.grid(alpha=0.3)
+    axes[0].set_ylabel('gap_s (segundos)')
+    axes[0].legend(loc='best')
+    fig.suptitle('Series simuladas con el modelo ajustado (3 trayectorias cada uno)', y=1.00)
+    fig.tight_layout()
+    path = Path(out_path) if out_path else FIG_DIR / 'fig7_simulados.png'
+    fig.savefig(path, dpi=300)
+    plt.close(fig)
+    return path
+
+
 # ------------------------------------------------------------------ informe
 
 def _fmt(v, n=4):
