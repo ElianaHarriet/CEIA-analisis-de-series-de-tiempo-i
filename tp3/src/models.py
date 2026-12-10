@@ -81,11 +81,28 @@ def split_chrono(df, frac=0.7):
     return df.iloc[:n_train].reset_index(drop=True), df.iloc[n_train:].reset_index(drop=True)
 
 
+def _lap_ranges(laps):
+    """Vueltas como tramos contiguos: [40,41,42,43,46..56] → '40 → 43 y 46 → 56'."""
+    vals = sorted({int(v) for v in laps})
+    tramos, ini, prev = [], None, None
+    for v in vals:
+        if ini is None:
+            ini = prev = v
+        elif v == prev + 1:
+            prev = v
+        else:
+            tramos.append((ini, prev))
+            ini = prev = v
+    if ini is not None:
+        tramos.append((ini, prev))
+    return ' y '.join(f'{a}' if a == b else f'{a} → {b}' for a, b in tramos)
+
+
 def split_note(train, eval_df):
-    """Texto con el rango de vueltas de cada parte."""
-    return (f"entrenamiento: vueltas {int(train['LapNumber'].min())} → {int(train['LapNumber'].max())} "
+    """Texto con el rango de vueltas de cada parte (tramos si no es contiguo)."""
+    return (f"entrenamiento: vueltas {_lap_ranges(train['LapNumber'])} "
             f"({len(train)} vueltas, 70 %) | "
-            f"evaluación: vueltas {int(eval_df['LapNumber'].min())} → {int(eval_df['LapNumber'].max())} "
+            f"evaluación: vueltas {_lap_ranges(eval_df['LapNumber'])} "
             f"({len(eval_df)} vueltas, 30 %)")
 
 

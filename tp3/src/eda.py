@@ -205,7 +205,9 @@ def suggest_d(test_rows, main_name):
     if nivel_adf_ok and nivel_kpss_ok:
         return 0, 'Ambos tests dicen estacionaria en nivel: no hace falta diferenciar (d=0).'
     if diff_adf_ok and diff_kpss_ok:
-        return 1, 'En nivel falla al menos un test y en 1ª diferencia ambos la dan estacionaria: usar d=1.'
+        return 1, (f'Para la serie principal ({main_name}): en nivel los tests se contradicen '
+                   '(ADF: raíz unitaria posible; KPSS: estacionaria) y en 1ª diferencia ambos '
+                   'dan estacionaria → se adopta d=1. En clean_stint los tests son mixtos.')
     if diff_adf_ok or diff_kpss_ok:
         return 1, 'Los tests en 1ª diferencia son mixtos pero mejores que en nivel: usar d=1 como primer intento.'
     return 1, 'Ninguna transformación queda claramente estacionaria: probar d=1 y revisar residuos.'

@@ -153,8 +153,7 @@ Para responderla se extrajeron las 56 vueltas de la carrera con FastF1, se
 construyó una serie limpia de 49 vueltas, se hizo un análisis exploratorio
 con tests de raíz unitaria y se compararon cuatro modelos (naive, ARIMA,
 ARIMAX y gradient boosting) con validación walk-forward y métricas de error
-estándar. El resultado es honesto y un poco contraintuitivo: el mejor modelo
-es el más simple. El gap en este tramo se comporta como un paseo aleatorio y
+estándar. El resultado es directo: el mejor modelo es el más simple. El gap en este tramo se comporta como un paseo aleatorio y
 las variables de carrera no logran mejorar la línea base.
 
 % ===========================================================================
@@ -181,6 +180,12 @@ variables principales:
     si en rango de DRS, $|$gap$| < 1.0$ s) y \texttt{pit\_dummy} (1 en la
     vuelta de parada de cualquiera de los dos).
 \end{itemize}
+
+Nota de limitación: \texttt{aero\_dirty\_lag1} y \texttt{drs\_lag1} se
+calculan con la magnitud $|$gap$|$, sin signo, de modo que también se activan
+cuando el perseguidor va \emph{adelante}: miden proximidad, no posición
+relativa. Es la convención usada en todo el trabajo y se declara como
+limitación de los indicadores.
 
 Se generaron tres archivos: \texttt{full\_race.csv} (las 56 vueltas),
 \texttt{race\_green.csv} (49 vueltas, la serie principal) y
@@ -280,8 +285,8 @@ clean\_stint & 1.\,dif & KPSS & $0.3384$  & $0.1000$ & es estacionaria \\
 
 Para \texttt{race\_green}, en nivel al menos un test falla y en primera
 diferencia ambos la dan estacionaria: se adopta $\boldsymbol{d = 1}$. En
-\texttt{clean\_stint} los tests son mixtos (11 observaciones alcanzan para
-poco), lo que confirma que no es apta para modelar. La lectura de ACF/PACF
+\texttt{clean\_stint} los tests son mixtos (solo 11 observaciones), lo que
+confirma que no es apta para modelar. La lectura de ACF/PACF
 en primera diferencia muestra rezagos significativos solo en el rezago 0,
 es decir, candidatos $(p,q) = (0,0)$: otra señal de que la diferencia se
 parece a ruido blanco.
@@ -344,10 +349,17 @@ autocorrelación.
 % ===========================================================================
 \section{Metodología}
 
+\paragraph{Procedencia de los métodos.} De la clase: ADF/KPSS, ACF/PACF,
+AIC/BIC, ARIMA, Ljung--Box/Jarque--Bera, MAE/RMSE y validación por ventana
+expandida. Como extensión propia (consigna 1b/1c) se agregan: el naive como
+línea base, el walk-forward (equivalente a ventana expandida), gradient
+boosting, MASE, \texttt{pit\_dummy}, la tendencia ``deriva'' y el protocolo
+combinado ADF+KPSS.
+
 \subsection{División y validación}
 
 La serie se divide en \textbf{entrenamiento: vueltas 6--39} (34 vueltas,
-70\%) y \textbf{evaluación: vueltas 40--56} (15 vueltas, 30\%). Los
+70\%) y \textbf{evaluación: vueltas 40--43 y 46--56} (15 vueltas, 30\%). Los
 pronósticos se evalúan con \textbf{walk-forward de ventana creciente}: en
 cada paso se reestima el modelo con todos los datos disponibles y se
 pronostica $h = 1$ y $h = 5$ vueltas adelante. El split es temporal (nunca
@@ -359,10 +371,10 @@ adelantamiento.
 
 \begin{enumerate}
   \item \textbf{Naive:} $\hat y_{t+h} = y_t$ (paseo aleatorio). Es la
-    línea base obligatoria.
-  \item \textbf{ARIMA:} grilla $\{0,1\} \times \{0,1\} \times \{0,1\}$ con
-    y sin deriva ($d=1$ fijado por los tests), elegido por AIC sobre el
-    entrenamiento.
+    línea base de referencia.
+  \item \textbf{ARIMA:} ocho combinaciones: $(p,q) \in \{0,1\} \times
+    \{0,1\}$ con $d=1$ fijado por los tests, con y sin deriva, elegida por
+    AIC sobre el entrenamiento.
   \item \textbf{ARIMAX:} el ARIMA ganador más las cinco exógenas
     (\texttt{delta\_tyre\_life}, \texttt{aero\_dirty\_lag1},
     \texttt{drs\_lag1}, \texttt{track\_temp}, \texttt{pit\_dummy}).
@@ -431,7 +443,7 @@ ARIMA ni las exógenas superan a la línea base.
 
 \begin{table}[H]
 \centering
-\caption{Resultados walk-forward en el conjunto de evaluación (vueltas 40--56).}
+\caption{Resultados walk-forward en el conjunto de evaluación (vueltas 40--43 y 46--56).}
 \label{tab:metrics}
 \small
 \begin{tabular}{lccrr}
@@ -453,13 +465,18 @@ GBR    & 5 & 6.9919 & 11.2632 & 2.6210 \\
 
 Naive y ARIMA coinciden en todas las filas, como corresponde a la
 equivalencia $(0,1,0)$ = paseo aleatorio. A $h = 1$ el MAE es $\approx
-1.77$~s y a $h = 5$ $\approx 3.02$~s: el gap de una vuelta se puede predecir
-razonablemente con ``el valor actual'', pero cinco vueltas adelante el error
-casi se duplica. El GBR es el peor con diferencia (MASE $> 1$ a $h = 5$): su
-RMSE de 11~s muestra que el árbol se descontrola fuera de la muestra. La
-figura
-\ref{fig:pron} muestra los pronósticos; el ARIMA y el naive se superponen
-exactamente.
+1.77$~s y a $h = 5$ $\approx 3.02$~s: con ``el valor actual'' el error casi
+se duplica al mirar cinco vueltas adelante. El GBR es el peor con diferencia
+(MASE $> 1$ a $h = 5$): su RMSE de 11~s a $h = 5$ es más del doble que el
+del naive. La figura \ref{fig:pron} muestra los pronósticos; el ARIMA y el
+naive se superponen exactamente.
+
+\paragraph{Sensibilidad a la vuelta 40.} Los valores absolutos de la tabla
+dependen de la vuelta 40 (la parada de VER): excluyéndola del cálculo, el
+MAE del naive baja de $1.77$ a $0.57$~s a $h = 1$ y de $3.02$ a $2.74$~s a
+$h = 5$, y el orden de los modelos no cambia (ARIMAX $0.90$/$2.85$ y GBR
+$1.37$/$6.82$). El ranking es robusto a esa exclusión; los valores absolutos
+representan una muestra que incluye una parada.
 
 \begin{figure}[htbp]
   \centering
@@ -483,8 +500,8 @@ exactamente.
 \label{sec:exogenas}
 
 En el ARIMAX, solo \texttt{delta\_tyre\_life} ($1.09$, $p < 0.001$) es
-significativo; el resto no (\texttt{aero\_dirty\_lag1} $p = 1.00$,
-\texttt{drs\_lag1} $p = 1.00$, \texttt{track\_temp} $p = 0.97$,
+significativo; el resto no (\texttt{aero\_dirty\_lag1} $p > 0.99$,
+\texttt{drs\_lag1} $p > 0.99$, \texttt{track\_temp} $p = 0.97$,
 \texttt{pit\_dummy} $p = 0.58$). En el GBR las variables más importantes
 son rezagos de la propia diferencia (\texttt{diff\_lag1} $0.42$,
 \texttt{diff\_lag3} $0.15$, \texttt{diff\_lag2} $0.11$) y
@@ -509,10 +526,10 @@ Jarque--Bera           & 67.7201 & 0.0000 & residuos no normales \\
 \end{tabular}
 \end{table}
 
-Los residuos son ruido blanco (Ljung--Box no rechaza en ningún rezago), lo
-que valida el ajuste, pero no son normales (Jarque--Bera rechaza
-fuertemente), por lo que los intervalos de confianza al 95 \% son
-aproximados: los errores grandes se concentran en las vueltas de \emph{pit}
+Los residuos no presentan autocorrelación en los rezagos evaluados
+(Ljung--Box no rechaza a rezago 5 ni a rezago 10), pero no son normales
+(Jarque--Bera rechaza fuertemente), por lo que los intervalos de confianza
+al 95 \% son aproximados: los errores grandes se concentran en las vueltas de \emph{pit}
 (las vueltas 14, 18, 29 y 40, las de mayor residuo, coinciden con las filas
 \texttt{pit\_dummy = 1}), justamente donde el modelo no puede anticipar la
 parada. La figura \ref{fig:resid} muestra el diagnóstico completo.
@@ -590,7 +607,7 @@ la lógica importada desde \texttt{src/} (\texttt{extract.py},
     $(0,1,0)$ con MAE $3.023$~s: en primera diferencia el gap se comporta
     como paseo aleatorio.
   \item Las exógenas empeoran el resultado (ARIMAX $+3.7\%$ de MAE) y el GBR
-    se descontrola fuera de muestra (MASE $2.62$): con 34 vueltas de
+    es el peor fuera de muestra (MASE $2.62$): con 34 vueltas de
     entrenamiento, más complejidad no gana.
   \item Los residuos del ganador son ruido blanco pero no normales: el
     error se concentra en colas, no en la media.

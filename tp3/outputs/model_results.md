@@ -3,7 +3,7 @@
 ## Serie y división
 
 - Serie principal: `race_green` (desde eda_results.md), d = 1
-- entrenamiento: vueltas 6 → 39 (34 vueltas, 70 %) | evaluación: vueltas 40 → 56 (15 vueltas, 30 %)
+- entrenamiento: vueltas 6 → 39 (34 vueltas, 70 %) | evaluación: vueltas 40 → 43 y 46 → 56 (15 vueltas, 30 %)
 - Orden ARIMA elegido: (p, d, q) = (0, 1, 0) — sin deriva
 
 > Nota: el ganador (0,1,0) sin deriva equivale exactamente al naive (paseo aleatorio), es decir, no mejora la línea base.

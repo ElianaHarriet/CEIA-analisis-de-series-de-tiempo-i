@@ -21,7 +21,7 @@
 
 ## Orden de diferenciación sugerido: d = 1
 
-En nivel falla al menos un test y en 1ª diferencia ambos la dan estacionaria: usar d=1.
+Para la serie principal (race_green): en nivel los tests se contradicen (ADF: raíz unitaria posible; KPSS: estacionaria) y en 1ª diferencia ambos dan estacionaria → se adopta d=1. En clean_stint los tests son mixtos.
 
 ## Órdenes p y q candidatos (de ACF/PACF en 1ª diferencia)
 
