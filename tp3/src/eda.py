@@ -1,5 +1,5 @@
 """
-eda.py — TP3: análisis exploratorio y estacionariedad del gap HAM vs VER.
+eda.py: TP3, análisis exploratorio y estacionariedad del gap HAM vs VER.
 
 UBA – LSE – Especialización en IA
 Materia: Análisis de Series de Tiempo (Docente: Camilo Argoty)
@@ -29,7 +29,7 @@ FIG_DIR.mkdir(parents=True, exist_ok=True)
 ALFA = 0.05  # nivel de significancia de los tests
 
 
-# ------------------------------------------------------------------ carga y selección
+# carga y selección
 
 def load_series():
     """Lee los tres CSV de data/ (completos son pequeños: 56 filas máximo)."""
@@ -51,7 +51,7 @@ def select_series(stint, green):
     return green.copy(), motivo, 'race_green'
 
 
-# ------------------------------------------------------------------ figuras
+# figuras
 
 def plot_full_race(full, stint, out_path=None):
     """fig1: gap_s de toda la carrera con pits, SC y tramo de persecución sombreados."""
@@ -75,7 +75,7 @@ def plot_full_race(full, stint, out_path=None):
     ax.axhline(1.0, color='tab:blue', ls='--', lw=1, label='1,0 s (rango DRS)')
     ax.axhline(1.5, color='tab:red', ls='--', lw=1, label='1,5 s (aire sucio)')
 
-    ax.set_title('Gap vuelta a vuelta — Hamilton vs Verstappen, GP de Baréin 2021')
+    ax.set_title('Gap vuelta a vuelta: Hamilton vs Verstappen, GP de Baréin 2021')
     ax.set_xlabel('Vuelta')
     ax.set_ylabel('gap_s (segundos, positivo = VER detrás)')
     ax.legend(loc='upper right', fontsize=8)
@@ -116,7 +116,7 @@ def plot_exogenous(main, main_name, out_path=None):
 
     for ax in axes:
         ax.grid(alpha=0.3)
-    axes[0].set_title(f'Variables exógenas — serie principal: {main_name}')
+    axes[0].set_title(f'Variables exógenas, serie principal: {main_name}')
     axes[3].set_xlabel('Vuelta')
     fig.tight_layout()
     path = Path(out_path) if out_path else FIG_DIR / 'fig2_exogenas.png'
@@ -133,10 +133,10 @@ def plot_acf_pacf(series, out_path=None):
 
     fig, axes = plt.subplots(2, 2, figsize=(12, 8))
     panels = [
-        (axes[0, 0], s, 'ACF — nivel'),
-        (axes[0, 1], s, 'PACF — nivel'),
-        (axes[1, 0], d, 'ACF — 1ª diferencia'),
-        (axes[1, 1], d, 'PACF — 1ª diferencia'),
+        (axes[0, 0], s, 'ACF: nivel'),
+        (axes[0, 1], s, 'PACF: nivel'),
+        (axes[1, 0], d, 'ACF: 1ª diferencia'),
+        (axes[1, 1], d, 'PACF: 1ª diferencia'),
     ]
     for ax, x, titulo in panels:
         if titulo.startswith('ACF'):  # 'PACF' también contiene 'ACF': comparar por prefijo
@@ -154,7 +154,7 @@ def plot_acf_pacf(series, out_path=None):
         ax.set_xlabel('Rezago')
         ax.grid(alpha=0.3)
 
-    fig.suptitle('ACF y PACF del gap_s — nivel y primera diferencia', y=1.00)
+    fig.suptitle('ACF y PACF del gap_s: nivel y primera diferencia', y=1.00)
     fig.tight_layout()
     path = Path(out_path) if out_path else FIG_DIR / 'fig3_acf_pacf.png'
     fig.savefig(path, dpi=300)
@@ -162,7 +162,7 @@ def plot_acf_pacf(series, out_path=None):
     return path
 
 
-# ------------------------------------------------------------------ tests de raíz unitaria
+# tests de raíz unitaria
 
 def _run_tests(x, serie_name, transform_name):
     """ADF (H0: raíz unitaria) y KPSS (H0: estacionaria) sobre una serie."""
@@ -170,16 +170,16 @@ def _run_tests(x, serie_name, transform_name):
     rows = []
 
     stat_adf, p_adf, *_ = adfuller(x, autolag='AIC')
-    concl_adf = ('se rechaza H0 → es estacionaria' if p_adf < ALFA
-                 else 'no se rechaza H0 → sin evidencia de estacionariedad (raíz unitaria posible)')
+    concl_adf = ('se rechaza H0: es estacionaria' if p_adf < ALFA
+                 else 'no se rechaza H0: sin evidencia de estacionariedad (raíz unitaria posible)')
     rows.append({'serie': serie_name, 'transformación': transform_name, 'test': 'ADF (H0: raíz unitaria)',
                  'estadístico': stat_adf, 'p-value': p_adf, 'conclusión al 5%': concl_adf})
 
     with warnings.catch_warnings():
         warnings.simplefilter('ignore')  # kpss avisa cuando el p-value está truncado
         stat_kpss, p_kpss, *_ = kpss(x, regression='c', nlags='auto')
-    concl_kpss = ('se rechaza H0 → no es estacionaria' if p_kpss < ALFA
-                  else 'no se rechaza H0 → es estacionaria')
+    concl_kpss = ('se rechaza H0: no es estacionaria' if p_kpss < ALFA
+                  else 'no se rechaza H0: es estacionaria')
     rows.append({'serie': serie_name, 'transformación': transform_name, 'test': 'KPSS (H0: estacionaria)',
                  'estadístico': stat_kpss, 'p-value': p_kpss, 'conclusión al 5%': concl_kpss})
     return rows
@@ -199,7 +199,7 @@ def run_unit_root_tests(main, main_name, stint=None, stint_name='clean_stint'):
     return rows
 
 
-# ------------------------------------------------------------------ análisis de resultados
+# análisis de resultados
 
 def suggest_d(test_rows, main_name):
     """Orden de diferenciación d a partir de los tests de la serie principal."""
@@ -219,8 +219,8 @@ def suggest_d(test_rows, main_name):
         return 0, 'Ambos tests dicen estacionaria en nivel: no hace falta diferenciar (d=0).'
     if diff_adf_ok and diff_kpss_ok:
         return 1, (f'Para la serie principal ({main_name}): en nivel los tests se contradicen '
-                   '(ADF: raíz unitaria posible; KPSS: estacionaria) y en 1ª diferencia ambos '
-                   'dan estacionaria → se adopta d=1. En clean_stint los tests son mixtos.')
+                   '(ADF: raíz unitaria posible, KPSS: estacionaria) y en 1ª diferencia ambos '
+                   'dan estacionaria, se adopta d=1. En clean_stint los tests son mixtos.')
     if diff_adf_ok or diff_kpss_ok:
         return 1, 'Los tests en 1ª diferencia son mixtos pero mejores que en nivel: usar d=1 como primer intento.'
     return 1, 'Ninguna transformación queda claramente estacionaria: probar d=1 y revisar residuos.'
@@ -250,7 +250,7 @@ def candidate_pq(main, main_name):
 
 
 def descriptive_stats(main):
-    """Media, desvío, mínimo y máximo de las variables clave."""
+    """Media, desvío, mínimo y máximo de gap_s, delta_tyre_life y track_temp."""
     rows = []
     for col, label in (('gap_s', 'gap_s'), ('delta_tyre_life', 'delta_tyre_life'),
                        ('track_temp', 'track_temp')):
@@ -286,7 +286,7 @@ def temp_warning(main):
     return None
 
 
-# ------------------------------------------------------------------ informe
+# informe
 
 def _md_table(rows, cols):
     head = '| ' + ' | '.join(cols) + ' |'
@@ -309,14 +309,14 @@ def write_eda_results(main, main_name, motivo, test_rows, d, d_just, combos,
     vmin, vmax = int(main['LapNumber'].min()), int(main['LapNumber'].max())
 
     lines = [
-        '# EDA — Gap HAM vs VER, GP de Baréin 2021',
+        '# EDA: Gap HAM vs VER, GP de Baréin 2021',
         '',
         '## Serie elegida',
         '',
-        f'- **Serie principal:** `{main_name}` — {motivo}',
-        f'- **N:** {n} vueltas (vuelta {vmin} → {vmax})',
+        f'- **Serie principal:** `{main_name}`: {motivo}',
+        f'- **N:** {n} vueltas (vuelta {vmin} a {vmax})',
         f'- **Zoom de persecución:** `clean_stint` ({len(stint)} vueltas, '
-        f'vuelta {int(stint["LapNumber"].min())} → {int(stint["LapNumber"].max())})',
+        f'vuelta {int(stint["LapNumber"].min())} a {int(stint["LapNumber"].max())})',
         '',
         '## Tests de estacionariedad',
         '',
@@ -328,8 +328,8 @@ def write_eda_results(main, main_name, motivo, test_rows, d, d_just, combos,
         '',
         '## Órdenes p y q candidatos (de ACF/PACF en 1ª diferencia)',
         '',
-        f'- PACF con rezagos significativos: {p_cands} → candidatos a **p**',
-        f'- ACF con rezagos significativos: {q_cands} → candidatos a **q**',
+        f'- PACF con rezagos significativos: {p_cands}, candidatos para p',
+        f'- ACF con rezagos significativos: {q_cands}, candidatos para q',
         f'- Combinaciones a probar (máx. 3): ' + ', '.join(f'(p={p}, q={q})' for p, q in combos),
         '',
         '## Estadísticas descriptivas (serie principal)',

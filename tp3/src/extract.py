@@ -1,5 +1,5 @@
 """
-extract.py — TP3: extracción de datos FastF1 y construcción del frame por vuelta.
+extract.py: TP3, extracción de datos FastF1 y construcción del frame por vuelta.
 
 UBA – LSE – Especialización en IA
 Materia: Análisis de Series de Tiempo (Docente: Camilo Argoty)
@@ -47,10 +47,10 @@ def build_lap_frame(session, leader, chaser):
     l_leader = laps[laps['Driver'] == leader][cols].set_index('LapNumber').sort_index()
     l_chaser = laps[laps['Driver'] == chaser][cols].set_index('LapNumber').sort_index()
 
-    # --- gap_s: momento en que el chaser cruza la meta menos el del leader (segundos)
+    # gap_s: momento en que el chaser cruza la meta menos el del leader (segundos)
     gap = (l_chaser['Time'] - l_leader['Time']).dt.total_seconds()
 
-    # --- track_temp: temperatura de pista del clima al momento del cruce de meta
+    # track_temp: temperatura de pista del clima al momento del cruce de meta
     weather = session.weather_data[['Time', 'TrackTemp']].sort_values('Time')
     leader_times = l_leader.reset_index()[['LapNumber', 'Time']].sort_values('Time')
     wt = pd.merge_asof(leader_times, weather, on='Time', direction='backward')
@@ -70,7 +70,7 @@ def build_lap_frame(session, leader, chaser):
     }).sort_index()
     df['neutralizacion'] = (df['status_code'] != '1').astype(int)
 
-    # --- lag1: aire sucio y DRS según el |gap| de la vuelta anterior
+    # lag1: aire sucio y DRS según el |gap| de la vuelta anterior
     prev_gap = df['gap_s'].abs().shift(1)
     df['aero_dirty_lag1'] = prev_gap.lt(1.5).astype(float).where(prev_gap.notna())
     df['drs_lag1'] = prev_gap.lt(1.0).astype(float).where(prev_gap.notna())

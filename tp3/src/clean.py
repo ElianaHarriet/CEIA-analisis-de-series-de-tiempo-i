@@ -1,5 +1,5 @@
 """
-clean.py — TP3: series limpias, diccionario de datos y resumen de consola.
+clean.py: TP3, series limpias, diccionario de datos y resumen de consola.
 
 UBA – LSE – Especialización en IA
 Materia: Análisis de Series de Tiempo (Docente: Camilo Argoty)
@@ -9,8 +9,8 @@ Las dos series limpias se detectan a partir de los datos (no se asumen):
   - clean_stint : tramo final de persecución (después de la última parada,
                   bandera verde, sin pits, vueltas consecutivas).
   - race_green  : carrera en pista verde: después del Safety Car inicial y
-                  sin vueltas con neutralización posteriores (amarilla/SC);
-                  las vueltas de pit se marcan con pit_dummy, no se borran.
+                  sin vueltas con neutralización posteriores (amarilla/SC).
+                  Las vueltas de pit se marcan con pit_dummy, no se borran.
 """
 
 from pathlib import Path
@@ -23,7 +23,7 @@ OUTPUT_DIR = BASE_DIR / 'outputs'
 OUTPUT_DIR.mkdir(exist_ok=True)
 
 
-# ------------------------------------------------------------------ series limpias
+# series limpias
 
 def detect_clean_stint(df):
     """Tramo final de persecución. Devuelve (DataFrame, conteo de exclusiones)."""
@@ -106,7 +106,7 @@ def save_series(stint, green):
     return p1, p2
 
 
-# ---------------------------------------------------------- diccionario de datos
+# diccionario de datos
 
 _ROWS = [
     ('LapNumber', 'int', 'vuelta', 'FastF1 laps', 'Número de vuelta.'),
@@ -114,22 +114,22 @@ _ROWS = [
      'Momento en que el CHASER cruza la meta menos el del LEADER. Positivo = chaser detrás.'),
     ('delta_tyre_life', 'float', 'vueltas de goma', 'cálculo (TyreLife leader − chaser)',
      'Vida de goma del LEADER menos la del CHASER. Positivo = el perseguidor tiene gomas más nuevas.'),
-    ('compound_leader', 'cat', '—', 'FastF1 Compound', 'Compuesto del LEADER en la vuelta.'),
-    ('compound_chaser', 'cat', '—', 'FastF1 Compound', 'Compuesto del CHASER en la vuelta.'),
+    ('compound_leader', 'cat', 'n/a', 'FastF1 Compound', 'Compuesto del LEADER en la vuelta.'),
+    ('compound_chaser', 'cat', 'n/a', 'FastF1 Compound', 'Compuesto del CHASER en la vuelta.'),
     ('track_temp', 'float', '°C', 'FastF1 weather (merge_asof por Time)',
      'Temperatura de pita al cruce de meta de la vuelta.'),
-    ('pit_leader', '0/1', '—', 'FastF1 PitInTime/PitOutTime', '1 si el LEADER entró o salió de boxes en la vuelta.'),
-    ('pit_chaser', '0/1', '—', 'FastF1 PitInTime/PitOutTime', '1 si el CHASER entró o salió de boxes en la vuelta.'),
+    ('pit_leader', '0/1', 'n/a', 'FastF1 PitInTime/PitOutTime', '1 si el LEADER entró o salió de boxes en la vuelta.'),
+    ('pit_chaser', '0/1', 'n/a', 'FastF1 PitInTime/PitOutTime', '1 si el CHASER entró o salió de boxes en la vuelta.'),
     ('status_code', 'str', 'código', 'FastF1 TrackStatus',
      'Código de pista de la vuelta (1=verde, 2=amarilla, 4=SC, 5=roja, 6=VSC).'),
-    ('neutralizacion', '0/1', '—', 'cálculo (status_code != 1)', '1 si hubo neutralización en la vuelta.'),
+    ('neutralizacion', '0/1', 'n/a', 'cálculo (status_code != 1)', '1 si hubo neutralización en la vuelta.'),
     ('aero_dirty_lag1', 'float', '0/1', 'cálculo (|gap| de la vuelta anterior < 1.5)',
      '1 si el aire sucio afectó al perseguidor en la vuelta anterior. NaN en la vuelta 1.'),
     ('drs_lag1', 'float', '0/1', 'cálculo (|gap| de la vuelta anterior < 1.0)',
      '1 si el perseguidor estaba en rango de DRS en la vuelta anterior. NaN en la vuelta 1.'),
-    ('overtake_flag', '0/1', '—', 'cálculo (cambio de signo de gap_s)',
+    ('overtake_flag', '0/1', 'n/a', 'cálculo (cambio de signo de gap_s)',
      'Solo en clean_stint: 1 si el gap cambió de signo en la vuelta.'),
-    ('pit_dummy', '0/1', '—', 'cálculo (pit_leader o pit_chaser)',
+    ('pit_dummy', '0/1', 'n/a', 'cálculo (pit_leader o pit_chaser)',
      'Solo en race_green: 1 en la vuelta de pit de cualquiera de los dos.'),
 ]
 
@@ -138,7 +138,7 @@ def write_data_dictionary():
     """Escribe outputs/data_dictionary.md con la tabla de columnas."""
     path = OUTPUT_DIR / 'data_dictionary.md'
     lines = [
-        '# Diccionario de datos — TP3 GP de Baréin 2021 (HAM vs VER)',
+        '# Diccionario de datos: TP3 GP de Baréin 2021 (HAM vs VER)',
         '',
         'Fuentes: FastF1 (`session.laps` y `session.weather_data`) y cálculos propios.',
         'Archivos: `data/full_race.csv` (todas las vueltas), `data/clean_stint.csv`, `data/race_green.csv`.',
@@ -153,10 +153,10 @@ def write_data_dictionary():
     return path
 
 
-# --------------------------------------------------------------- resumen consola
+# resumen en consola
 
 def _pit_events(df, driver_col, compound_col):
-    """Vueltas en que paró un piloto, agrupadas en corridas, con compuesto antes → después."""
+    """Vueltas en que paró un piloto, agrupadas en corridas, con el compuesto antes y después."""
     pit_laps = df.loc[df[driver_col] == 1, 'LapNumber'].tolist()
     if not pit_laps:
         return []
@@ -174,7 +174,7 @@ def _pit_events(df, driver_col, compound_col):
     for run in runs:
         a, b = run[0], run[-1]
         c_a, c_b = comp.get(a), comp.get(b)
-        if a != b:                      # corrida [entrada, salida]: old → new
+        if a != b:                      # corrida [entrada, salida]: se usan ambos extremos
             antes, desp = c_a, c_b
         else:                           # vuelta única: decidir por cambio de compuesto
             prev = comp.get(a - 1)
@@ -189,21 +189,19 @@ def _pit_events(df, driver_col, compound_col):
 
 def print_summary(df, stint, green, stint_info, green_info, title=''):
     total = len(df)
-    print('=' * 62)
-    print(f'RESUMEN TP3 — {title}')
-    print('=' * 62)
+    print(f'RESUMEN TP3: {title}')
     print(f'Vueltas totales (full_race): {total} '
-          f'(vuelta {int(df.LapNumber.min())} → {int(df.LapNumber.max())})')
+          f'(vuelta {int(df.LapNumber.min())} a {int(df.LapNumber.max())})')
 
     print('\nSeries limpias:')
     print(f'  clean_stint: {len(stint)} vueltas '
-          f'(vuelta {int(stint.LapNumber.min())} → {int(stint.LapNumber.max())})'
+          f'(vuelta {int(stint.LapNumber.min())} a {int(stint.LapNumber.max())})'
           f'  [arranca tras última parada, vuelta {stint_info["start_lap"]}]')
     print(f'  race_green : {len(green)} vueltas '
-          f'(vuelta {int(green.LapNumber.min())} → {int(green.LapNumber.max())})'
+          f'(vuelta {int(green.LapNumber.min())} a {int(green.LapNumber.max())})'
           f'  [arranca en vuelta {green_info["start_lap"]}]')
 
-    print('\nVueltas en que paró cada piloto (compuesto antes → después):')
+    print('\nVueltas en que paró cada piloto (compuesto antes y después):')
     for name, pit_col, comp_col in (('LEADER', 'pit_leader', 'compound_leader'),
                                     ('CHASER', 'pit_chaser', 'compound_chaser')):
         events = _pit_events(df, pit_col, comp_col)
@@ -211,7 +209,7 @@ def print_summary(df, stint, green, stint_info, green_info, title=''):
             print(f'  {name}: no paró')
         for a, b, antes, desp in events:
             lap_txt = f'vuelta {a}' if a == b else f'vueltas {a}-{b}'
-            print(f'  {name}: {lap_txt} ({antes} → {desp})')
+            print(f'  {name}: {lap_txt} ({antes} a {desp})')
 
     print('\nVueltas con neutralización y su código:')
     neut = df[df['neutralizacion'] == 1]
@@ -251,4 +249,3 @@ def print_summary(df, stint, green, stint_info, green_info, title=''):
     t = df['track_temp']
     print(f'  delta_tyre_life: {d.min():+.0f} … {d.max():+.0f} vueltas de goma')
     print(f'  track_temp: {t.min():.1f} … {t.max():.1f} °C')
-    print('=' * 62)

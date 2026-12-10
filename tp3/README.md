@@ -1,4 +1,4 @@
-# TP3 — Gap HAM vs VER, GP de Baréin 2021
+# TP3: Gap HAM vs VER, GP de Baréin 2021
 
 UBA – LSE – Especialización en IA
 Materia: Análisis de Series de Tiempo (Docente: Camilo Argoty)
@@ -27,7 +27,7 @@ tp3/
 └─ TP_3_AST_1.pdf               # enunciado
 ```
 
-Los notebooks son el punto de entrada; los `.py` de `src/` solo se importan.
+Los notebooks son el punto de entrada. Los `.py` de `src/` solo se importan.
 
 ## Cómo correr
 
@@ -37,11 +37,11 @@ uv sync        # instala las dependencias de pyproject.toml/uv.lock
 ```
 
 Requisitos: Python 3.13 + `uv`. Sin internet: la etapa 01 lee
-`cache_fastf1/`; si no existe, la primera corrida descarga los datos de FastF1.
+`cache_fastf1/`. Si no existe, la primera corrida descarga los datos de FastF1.
 
 ## Informe
 
-El informe (`informe/main.tex`, 8 pp.) **no entra en `run_all.sh`**: se
+El informe (`informe/main.tex`, 9 pp.) no entra en `run_all.sh`. Se
 compila aparte, desde `tp3/`:
 
 ```bash
@@ -55,7 +55,7 @@ Requiere una distribución LaTeX con `babel` español, `tcolorbox` y
 ## Determinismo
 
 - Semilla fija `SEED = 42` (`src/models.py`): `random_state=42` en el
-  `GradientBoostingRegressor`; `PYTHONHASHSEED=42` en `run_all.sh`.
+  `GradientBoostingRegressor`. `PYTHONHASHSEED=42` en `run_all.sh`.
 - ARIMA/ARIMAX (statsmodels) y el naive son determinísticos por construcción.
 - Dos corridas de `./run_all.sh` producen bytes idénticos en
   `outputs/*.md` y `outputs/figures/*.png`.

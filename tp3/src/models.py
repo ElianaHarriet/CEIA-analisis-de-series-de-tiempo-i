@@ -1,5 +1,5 @@
 """
-models.py — TP3: modelos, evaluación walk-forward y residuos del gap HAM vs VER.
+models.py: TP3, modelos, evaluación walk-forward y residuos del gap HAM vs VER.
 
 UBA – LSE – Especialización en IA
 Materia: Análisis de Series de Tiempo (Docente: Camilo Argoty)
@@ -42,7 +42,7 @@ FIG_DIR.mkdir(parents=True, exist_ok=True)
 # En su lugar: MAE, RMSE y MASE (escalado por el error del naive en entrenamiento).
 
 
-# ------------------------------------------------------------------ configuración y datos
+# configuración y datos
 
 def read_eda_config():
     """Lee de outputs/eda_results.md la serie principal, el orden d y si track_temp
@@ -58,17 +58,16 @@ def read_eda_config():
 
 
 def load_main(cfg):
-    """Carga el CSV de la serie principal (small: <= 56 filas).
+    """Carga el CSV de la serie principal.
 
-    ANTI-FUGA: track_temp se rezaga a t−1. En el fit, la temperatura medida al
-    final de la vuelta t no debe usarse para explicar el gap de esa misma vuelta
-    (en pronóstico no se conoce hasta que la vuelta termina).
+    ANTI-FUGA: track_temp se rezaga a t−1, porque la temperatura medida al
+    final de la vuelta t no está disponible al pronosticar esa misma vuelta.
     """
     df = pd.read_csv(DATA_DIR / f"{cfg['serie']}.csv")
     if 'track_temp' in df.columns:
         temp = df['track_temp']
         df['track_temp'] = temp.shift(1)
-        # primera fila: no existe t−1 en la serie; se usa el valor más antiguo
+        # primera fila: no existe t−1 en la serie, se usa el valor más antiguo
         # (el de la propia vuelta, la más vieja del dataset: sin información futura)
         df.loc[df.index[0], 'track_temp'] = temp.iloc[0]
     return df
@@ -82,7 +81,7 @@ def split_chrono(df, frac=0.7):
 
 
 def _lap_ranges(laps):
-    """Vueltas como tramos contiguos: [40,41,42,43,46..56] → '40 → 43 y 46 → 56'."""
+    """Vueltas como tramos contiguos: [40,41,42,43,46..56] da '40 a 43 y 46 a 56'."""
     vals = sorted({int(v) for v in laps})
     tramos, ini, prev = [], None, None
     for v in vals:
@@ -95,7 +94,7 @@ def _lap_ranges(laps):
             ini = prev = v
     if ini is not None:
         tramos.append((ini, prev))
-    return ' y '.join(f'{a}' if a == b else f'{a} → {b}' for a, b in tramos)
+    return ' y '.join(f'{a}' if a == b else f'{a} a {b}' for a, b in tramos)
 
 
 def split_note(train, eval_df):
@@ -118,7 +117,7 @@ def exog_cols_for(df, cfg):
     return cols
 
 
-# ------------------------------------------------------------------ modelos base
+# modelos base
 
 def naive_forecast(y_origin, h):
     """Naive: el pronóstico a h pasos es el último valor observado (línea base)."""
@@ -126,9 +125,8 @@ def naive_forecast(y_origin, h):
 
 
 def fit_arima_grid(train, d):
-    """Grilla ARIMA: (p,q) en {(0,0),(0,1),(1,0),(1,1)} × con/sin deriva.
-    Si d=1 la deriva es trend='t'; si d=0, trend='c'. Reporta AIC y BIC de las 8
-    combinaciones y devuelve la ganadora por AIC."""
+    """Grilla ARIMA: (p,q) en {(0,0),(0,1),(1,0),(1,1)} con y sin deriva.
+    Reporta AIC y BIC de las 8 combinaciones y devuelve la ganadora por AIC."""
     trends = [('t', 'con deriva'), (None, 'sin deriva')] if d == 1 else \
              [('c', 'con constante'), (None, 'sin constante')]
     rows = []
@@ -152,7 +150,7 @@ def fit_arima_grid(train, d):
     return grid, results[(p_best, q_best, trend_code)], winner_order, best['tendencia']
 
 
-# ------------------------------------------------------------------ GBR autorregresivo
+# GBR autorregresivo
 
 _GBR_FEATURES = ['diff_lag1', 'diff_lag2', 'diff_lag3',
                  'aero_dirty_lag1', 'drs_lag1', 'delta_tyre_life',
@@ -195,10 +193,8 @@ def gbr_fitted(train, model):
 def gbr_forecast(model, df, origin, h):
     """Pronóstico recursivo del GBR.
 
-    ANTI-FUGA: dentro del horizonte, aero_dirty_lag1 y drs_lag1 se recalculan con
-    el gap PRONOSTICADO (no con el real), porque dependen del gap de la vuelta
-    anterior. delta_tyre_life se proyecta con drift 0 (sumando 0 por vuelta:
-    ninguno de los dos pita dentro del tramo) y track_temp se mantiene.
+    ANTI-FUGA: dentro del horizonte, aero_dirty_lag1 y drs_lag1 se recalculan
+    con el gap pronosticado, porque dependen del gap de la vuelta anterior.
     """
     g = df['gap_s'].values
     d = np.diff(g, prepend=np.nan)
@@ -219,7 +215,7 @@ def gbr_forecast(model, df, origin, h):
     return preds, [np.nan] * h, [np.nan] * h
 
 
-# ------------------------------------------------------------------ ARIMAX con anti-fuga
+# ARIMAX con anti-fuga
 
 def fit_arimax(train, order, trend, exog_cols):
     with warnings.catch_warnings():
@@ -232,10 +228,8 @@ def fit_arimax(train, order, trend, exog_cols):
 def _arimax_exog_builder(df, origin, means, exog_cols):
     """Exógenas de cada paso del horizonte.
 
-    ANTI-FUGA: aero_dirty_lag1 y drs_lag1 se recalculan con el gap pronosticado de
-    la vuelta anterior (y con el real solo en el primer paso, que sí se conoce).
-    delta_tyre_life se proyecta con drift 0 (cero paradas dentro del tramo),
-    track_temp se mantiene y pit_dummy se pone en 0 (no se conocen paradas futuras).
+    ANTI-FUGA: aero_dirty_lag1 y drs_lag1 se recalculan con el gap pronosticado
+    de la vuelta anterior (con el real solo en el primer paso, que sí se conoce).
     """
     def build(k):
         prev_gap = df['gap_s'].values[origin] if k == 0 else means[k - 1]
@@ -285,12 +279,11 @@ def arima_forecast(res, n_obs, h):
     return means, los, his
 
 
-# ------------------------------------------------------------------ walk-forward
+# walk-forward
 
 def walk_forward(df, train_n, winner_order, winner_trend, exog_cols, h_list=(1, 5)):
-    """Evaluación walk-forward con ventana creciente sobre el tramo de evaluación:
-    en cada punto de corte se reentrena con todo lo anterior y se pronostican h
-    vueltas. Devuelve {h: {modelo: DataFrame(lap, pred, lo, hi)}}."""
+    """Evaluación walk-forward con ventana creciente: en cada corte se reentrena
+    con todo lo anterior y se pronostican h vueltas. Devuelve {h: {modelo: df}}."""
     n = len(df)
     y = df['gap_s'].values
     trend = 't' if winner_trend == 'con deriva' else \
@@ -336,7 +329,7 @@ def walk_forward(df, train_n, winner_order, winner_trend, exog_cols, h_list=(1, 
     return frames
 
 
-# ------------------------------------------------------------------ métricas
+# métricas
 
 def mase_scale(train):
     """Escala del MASE: MAE del naive un paso en entrenamiento (mean|diff|)."""
@@ -362,7 +355,7 @@ def metrics_table(frames, eval_df, train):
     return pd.DataFrame(rows)
 
 
-# ------------------------------------------------------------------ residuos
+# residuos
 
 def train_residuals(name, train, winner_res=None, arimax_res=None, gbr_model=None):
     """Residuos de entrenamiento (un paso adelante) del modelo indicado."""
@@ -390,15 +383,15 @@ def residual_tests(resid, model_name):
         p = float(lb.loc[lag, 'lb_pvalue'])
         rows.append({'test': f'Ljung-Box (rezago {lag})', 'estadístico': float(lb.loc[lag, 'lb_stat']),
                      'p-value': p,
-                     'conclusión': ('no se rechaza H0 → residuos sin autocorrelación (ruido blanco)'
-                                    if p >= ALFA else 'se rechaza H0 → queda autocorrelación en los residuos')})
+                     'conclusión': ('no se rechaza H0: residuos sin autocorrelación (ruido blanco)'
+                                    if p >= ALFA else 'se rechaza H0: queda autocorrelación en los residuos')})
     rows.append({'test': 'Jarque-Bera (normalidad)', 'estadístico': float(jb_stat), 'p-value': float(jb_p),
-                 'conclusión': ('no se rechaza H0 → residuos normales'
-                                if jb_p >= ALFA else 'se rechaza H0 → residuos no normales')})
+                 'conclusión': ('no se rechaza H0: residuos normales'
+                                if jb_p >= ALFA else 'se rechaza H0: residuos no normales')})
     return rows, {'skew': float(skew), 'kurt': float(kurt)}
 
 
-# ------------------------------------------------------------------ figuras
+# figuras
 
 def plot_fitted(train, fitted_arima, fitted_arimax, fitted_gbr, out_path=None):
     """fig4: serie real contra valores ajustados de ARIMA, ARIMAX y GBR en train."""
@@ -407,7 +400,7 @@ def plot_fitted(train, fitted_arima, fitted_arimax, fitted_gbr, out_path=None):
     ax.plot(train['LapNumber'], fitted_arima.values, color='tab:blue', lw=1.2, ls='--', label='ARIMA (ajuste)')
     ax.plot(train['LapNumber'], fitted_arimax.values, color='tab:green', lw=1.2, ls='--', label='ARIMAX (ajuste)')
     ax.plot(train['LapNumber'], fitted_gbr.values, color='tab:red', lw=1.2, ls='--', label='GBR (ajuste 1 paso)')
-    ax.set_title('Ajuste en muestra — serie real vs modelos (entrenamiento)')
+    ax.set_title('Ajuste en muestra: serie real vs modelos (entrenamiento)')
     ax.set_xlabel('Vuelta')
     ax.set_ylabel('gap_s (segundos, positivo = VER detrás)')
     ax.legend()
@@ -420,12 +413,8 @@ def plot_fitted(train, fitted_arima, fitted_arimax, fitted_gbr, out_path=None):
 
 
 def plot_forecasts(eval_df, frames, out_path=None):
-    """fig5: evaluación con real y pronósticos a h=1 y h=5 de los 4 modelos,
-    IC 95 % para ARIMA y ARIMAX a h=5, líneas en 1,0 s y 1,5 s.
-
-    ``frames`` es el dict devuelto por ``walk_forward``: {h: {modelo: df}}.
-    h=1 se dibuja punteado con marcador cuadrado, h=5 punteado discontinuo
-    con marcador circular."""
+    """fig5: real y pronósticos a h=1 y h=5 de los 4 modelos, con IC 95 % para
+    ARIMA y ARIMAX a h=5. h=1 va punteado con marcador cuadrado."""
     fig, ax = plt.subplots(figsize=(12, 5))
     ax.plot(eval_df['LapNumber'], eval_df['gap_s'], color='black', lw=1.8, label='real')
 
@@ -442,7 +431,7 @@ def plot_forecasts(eval_df, frames, out_path=None):
 
     ax.axhline(1.0, color='tab:blue', ls=':', lw=1, label='1,0 s (DRS)')
     ax.axhline(1.5, color='tab:red', ls=':', lw=1, label='1,5 s (aire sucio)')
-    ax.set_title('Pronósticos a h = 1 y h = 5 — tramo de evaluación (IC 95 % ARIMA/ARIMAX a h = 5)')
+    ax.set_title('Pronósticos a h = 1 y h = 5: tramo de evaluación (IC 95 % ARIMA/ARIMAX a h = 5)')
     ax.set_xlabel('Vuelta')
     ax.set_ylabel('gap_s (segundos, positivo = VER detrás)')
     ax.legend(fontsize=8, ncol=2)
@@ -455,7 +444,7 @@ def plot_forecasts(eval_df, frames, out_path=None):
 
 
 def plot_residuals(resid, winner_name, out_path=None):
-    """fig6: grilla 2x2 del ganador — residuos en el tiempo, histograma con curva
+    """fig6: grilla 2x2 del ganador: residuos en el tiempo, histograma con curva
     normal, Q-Q y ACF."""
     resid = np.asarray(resid, dtype=float)
     fig, axes = plt.subplots(2, 2, figsize=(11, 8))
@@ -487,7 +476,7 @@ def plot_residuals(resid, winner_name, out_path=None):
 
     for ax in axes.ravel():
         ax.grid(alpha=0.3)
-    fig.suptitle(f'Diagnóstico de residuos — modelo ganador: {winner_name}', y=1.00)
+    fig.suptitle(f'Diagnóstico de residuos: modelo ganador {winner_name}', y=1.00)
     fig.tight_layout()
     path = Path(out_path) if out_path else FIG_DIR / 'fig6_residuos.png'
     fig.savefig(path, dpi=300)
@@ -498,15 +487,8 @@ def plot_residuals(resid, winner_name, out_path=None):
 def plot_simulated(train, res_arima, res_arimax, exog_cols, out_path=None, n_reps=3):
     """fig7: series simuladas a partir de los modelos ajustados (consigna 2c).
 
-    Cada trayectoria arranca en el estado inicial filtrado del modelo
-    (``anchor='start'`` + ``initial_state``), o sea en el valor real de la
-    primera vuelta, y avanza con los choques del propio modelo: son series que
-    el modelo "podría" haber generado. Se usa un RNG sembrado con
-    ``SEED`` en cada ``simulate`` para que la figura sea reproducible.
-
-    En el ARIMAX las exógenas son las reales del entrenamiento: esta figura
-    ilustra el modelo ajustado, no un pronóstico futuro (ahí sí rige el
-    protocolo anti-fuga de ``_arimax_exog_builder``)."""
+    Cada trayectoria arranca en el valor real de la primera vuelta y avanza
+    con los choques del propio modelo. RNG sembrado con SEED, reproducible."""
     x = train['LapNumber'].values
     y = train['gap_s'].values
 
@@ -526,7 +508,7 @@ def plot_simulated(train, res_arima, res_arimax, exog_cols, out_path=None, n_rep
         ax.plot(x, y, color='black', lw=1.8, label='real')
         for j in range(s.shape[1]):
             ax.plot(x, s[:, j], lw=1.0, alpha=0.85, label=f'simulada {j + 1}')
-        ax.set_title(f'{name} — series simuladas desde el inicio de la muestra')
+        ax.set_title(f'{name}: series simuladas desde el inicio de la muestra')
         ax.set_xlabel('Vuelta')
         ax.grid(alpha=0.3)
     axes[0].set_ylabel('gap_s (segundos, positivo = VER detrás)')
@@ -539,7 +521,7 @@ def plot_simulated(train, res_arima, res_arimax, exog_cols, out_path=None, n_rep
     return path
 
 
-# ------------------------------------------------------------------ informe
+# informe
 
 def _fmt(v, n=4):
     return f'{v:.{n}f}' if isinstance(v, (float, np.floating)) else str(v)
@@ -561,13 +543,13 @@ def write_model_results(cfg, note, grid, winner_order, winner_trend, mets,
     equiv_naive = (p, d, q) == (0, 1, 0) and winner_trend == 'sin deriva'
 
     lines = [
-        '# Modelos — Gap HAM vs VER, GP de Baréin 2021',
+        '# Modelos: Gap HAM vs VER, GP de Baréin 2021',
         '',
         '## Serie y división',
         '',
         f'- Serie principal: `{cfg["serie"]}` (desde eda_results.md), d = {d}',
         f'- {note}',
-        f'- Orden ARIMA elegido: (p, d, q) = ({p}, {d}, {q}) — {tlabel}',
+        f'- Orden ARIMA elegido: (p, d, q) = ({p}, {d}, {q}), {tlabel}',
         '',
     ]
     if equiv_naive:
