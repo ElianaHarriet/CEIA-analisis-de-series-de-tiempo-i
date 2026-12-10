@@ -88,23 +88,36 @@ def plot_full_race(full, stint, out_path=None):
 
 
 def plot_exogenous(main, main_name, out_path=None):
-    """fig2: panel vertical de 3 filas (gap_s, delta_tyre_life, track_temp)."""
-    fig, axes = plt.subplots(3, 1, figsize=(12, 9), sharex=True)
+    """fig2: panel vertical de 4 filas (gap_s, delta_tyre_life, track_temp y
+    los indicadores binarios drs_lag1 / aero_dirty_lag1)."""
+    fig, axes = plt.subplots(4, 1, figsize=(12, 12), sharex=True)
 
     axes[0].plot(main['LapNumber'], main['gap_s'], color='black', lw=1.2)
-    axes[0].set_ylabel('gap_s (s)')
+    axes[0].axhline(0, color='gray', lw=0.6)
+    axes[0].set_ylabel('gap_s (segundos,\npositivo = VER detrás)')
 
     axes[1].plot(main['LapNumber'], main['delta_tyre_life'], color='tab:purple', lw=1.2)
     axes[1].axhline(0, color='gray', lw=0.8)
-    axes[1].set_ylabel('delta_tyre_life\n(vueltas de goma)')
+    axes[1].set_ylabel('delta_tyre_life\n(líder − perseguidor,\nen vueltas de goma)')
+    axes[1].annotate('los saltos coinciden con las paradas:\nla vida de goma se reinicia',
+                     xy=(0.015, 0.06), xycoords='axes fraction', fontsize=8,
+                     color='dimgray')
 
     axes[2].plot(main['LapNumber'], main['track_temp'], color='tab:orange', lw=1.2)
     axes[2].set_ylabel('track_temp (°C)')
 
+    axes[3].step(main['LapNumber'], main['drs_lag1'], where='post',
+                 color='tab:blue', lw=1.2, label='drs_lag1 (en rango DRS la vuelta anterior)')
+    axes[3].step(main['LapNumber'], main['aero_dirty_lag1'], where='post',
+                 color='tab:red', lw=1.2, label='aero_dirty_lag1 (aire sucio la vuelta anterior)')
+    axes[3].set_ylabel('indicadores (0/1)')
+    axes[3].set_ylim(-0.1, 1.35)
+    axes[3].legend(fontsize=8, loc='upper right')
+
     for ax in axes:
         ax.grid(alpha=0.3)
     axes[0].set_title(f'Variables exógenas — serie principal: {main_name}')
-    axes[2].set_xlabel('Vuelta')
+    axes[3].set_xlabel('Vuelta')
     fig.tight_layout()
     path = Path(out_path) if out_path else FIG_DIR / 'fig2_exogenas.png'
     fig.savefig(path, dpi=300)
@@ -126,7 +139,7 @@ def plot_acf_pacf(series, out_path=None):
         (axes[1, 1], d, 'PACF — 1ª diferencia'),
     ]
     for ax, x, titulo in panels:
-        if 'ACF' in titulo:
+        if titulo.startswith('ACF'):  # 'PACF' también contiene 'ACF': comparar por prefijo
             vals = acf(x, nlags=nlags, fft=True)
         else:
             vals = pacf(x, nlags=nlags, method='yw')

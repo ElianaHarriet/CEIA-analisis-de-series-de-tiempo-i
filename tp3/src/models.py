@@ -409,7 +409,7 @@ def plot_fitted(train, fitted_arima, fitted_arimax, fitted_gbr, out_path=None):
     ax.plot(train['LapNumber'], fitted_gbr.values, color='tab:red', lw=1.2, ls='--', label='GBR (ajuste 1 paso)')
     ax.set_title('Ajuste en muestra — serie real vs modelos (entrenamiento)')
     ax.set_xlabel('Vuelta')
-    ax.set_ylabel('gap_s (segundos)')
+    ax.set_ylabel('gap_s (segundos, positivo = VER detrás)')
     ax.legend()
     ax.grid(alpha=0.3)
     fig.tight_layout()
@@ -435,7 +435,7 @@ def plot_forecasts(eval_df, frames, out_path=None):
     for h in sorted(frames):
         for name in MODELS:
             f = frames[h][name].drop_duplicates(subset='lap', keep='first')
-            ax.plot(f['lap'], f['pred'], color=colors[name], label=f'{name} (h={h})',
+            ax.plot(f['lap'], f['pred'], color=colors[name], label=f'{name.upper()} (h={h})',
                     **styles.get(h, dict(ls='--', marker='o', ms=3, lw=1.2)))
             if h == 5 and f['lo'].notna().any():  # IC 95 % solo a h=5
                 ax.fill_between(f['lap'], f['lo'], f['hi'], color=colors[name], alpha=0.12)
@@ -444,7 +444,7 @@ def plot_forecasts(eval_df, frames, out_path=None):
     ax.axhline(1.5, color='tab:red', ls=':', lw=1, label='1,5 s (aire sucio)')
     ax.set_title('Pronósticos a h = 1 y h = 5 — tramo de evaluación (IC 95 % ARIMA/ARIMAX a h = 5)')
     ax.set_xlabel('Vuelta')
-    ax.set_ylabel('gap_s (segundos)')
+    ax.set_ylabel('gap_s (segundos, positivo = VER detrás)')
     ax.legend(fontsize=8, ncol=2)
     ax.grid(alpha=0.3)
     fig.tight_layout()
@@ -529,7 +529,7 @@ def plot_simulated(train, res_arima, res_arimax, exog_cols, out_path=None, n_rep
         ax.set_title(f'{name} — series simuladas desde el inicio de la muestra')
         ax.set_xlabel('Vuelta')
         ax.grid(alpha=0.3)
-    axes[0].set_ylabel('gap_s (segundos)')
+    axes[0].set_ylabel('gap_s (segundos, positivo = VER detrás)')
     axes[0].legend(loc='best')
     fig.suptitle('Series simuladas con el modelo ajustado (3 trayectorias cada uno)', y=1.00)
     fig.tight_layout()
