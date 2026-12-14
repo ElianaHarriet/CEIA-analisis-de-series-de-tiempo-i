@@ -41,7 +41,7 @@ Requisitos: Python 3.13 + `uv`. Sin internet: la etapa 01 lee
 
 ## Informe
 
-El informe (`informe/main.tex`, 9 pp.) no entra en `run_all.sh`. Se
+El informe (`informe/main.tex`, 10 pp.) no entra en `run_all.sh`. Se
 compila aparte, desde `tp3/informe/`:
 
 ```bash
@@ -51,6 +51,12 @@ latexmk -pdf main.tex   # genera informe/main.pdf
 Requiere una distribución LaTeX con `babel` español, `tcolorbox` y
 `subcaption` (TeX Live o MacTeX completo). Las figuras se referencian desde
 `../outputs/figures/`, así que primero corré `./run_all.sh`.
+
+## Presentación
+
+Diapositivas de la defensa en Canva
+(https://canva.link/r0vk5ge2ct3mimb). Canva no permite descargarlas sin un
+navegador autenticado, así que quedan solo como enlace.
 
 ## Determinismo
 
