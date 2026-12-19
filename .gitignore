@@ -46,3 +46,6 @@ venv/
 *.snm
 *.vrb
 tp3/cache_fastf1/
+
+# Limpieza
+*.zip
