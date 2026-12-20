@@ -1,0 +1,17 @@
+[project]
+name = "tp2-analisis-de-series-de-tiempo-i"
+version = "0.1.0"
+description = "TP 2: simulación de series de tiempo (ARMA, ARIMA, SARIMA, VARMA y GARCH)"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    # Versiones exactas con las que se generaron las salidas del notebook
+    "numpy==2.5.4",
+    "pandas==3.1.0",
+    "matplotlib==3.11.2",
+    "statsmodels==0.15.0",
+    "arch==9.0.0",
+    # Para abrir y ejecutar el notebook
+    "jupyter>=1.0.0",
+    "ipykernel>=6.29.0",
+]
